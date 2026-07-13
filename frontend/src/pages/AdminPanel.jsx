@@ -411,7 +411,7 @@ export default function AdminPanel() {
           </li>
           <li>
             <button className={`admin-menu-btn ${activeTab === 'gallery' ? 'active' : ''}`} onClick={() => setActiveTab('gallery')}>
-              <i className="fas fa-photo-video"></i> Gallery & Videos
+              <i className="fas fa-video"></i> Video Posts
             </button>
           </li>
           <li>
@@ -951,70 +951,21 @@ export default function AdminPanel() {
           </div>
         )}
 
-        {/* GALLERY AND VIDEOS */}
+        {/* VIDEOS */}
         {activeTab === 'gallery' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
             
-            {/* Gallery manager */}
-            <div className="admin-panel-card">
-              <h3>Photo Gallery Items</h3>
-              <form onSubmit={handleSaveGallery} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', margin: '1.5rem 0', padding: '1.5rem', border: '1px solid var(--border-color)', borderRadius: '6px' }}>
-                <h5>Create/Edit Image item</h5>
-                <div className="form-row-2">
-                  <div className="form-group">
-                    <label className="form-label">Caption (English)</label>
-                    <input type="text" className="form-input" required value={galleryForm.caption_en} onChange={e => setGalleryForm({ ...galleryForm, caption_en: e.target.value })} />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Caption (Tamil)</label>
-                    <input type="text" className="form-input" required value={galleryForm.caption_ta} onChange={e => setGalleryForm({ ...galleryForm, caption_ta: e.target.value })} />
-                  </div>
-                </div>
-
-                <div className="form-row-2">
-                  <div className="form-group">
-                    <label className="form-label">Photo Image URL</label>
-                    <input type="text" className="form-input" required placeholder="/images/... or URL" value={galleryForm.image_url} onChange={e => setGalleryForm({ ...galleryForm, image_url: e.target.value })} />
-                    <input type="file" accept="image/*" style={{ marginTop: '5px', fontSize: '0.8rem' }} onChange={(e) => handleFileUpload(e, 'image_url', setGalleryForm)} />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Date</label>
-                    <input type="date" className="form-input" value={galleryForm.date} onChange={e => setGalleryForm({ ...galleryForm, date: e.target.value })} />
-                  </div>
-                </div>
-
-                <button type="submit" className="form-submit-btn" style={{ maxWidth: '200px' }}>Save Photo</button>
-              </form>
-
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Image</th>
-                    <th>Caption (Tamil)</th>
-                    <th>Date</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {allGallery.map(item => (
-                    <tr key={item.id}>
-                      <td><img src={item.image_url} alt="Gallery" style={{ width: '60px', height: '40px', objectFit: 'cover', borderRadius: '4px' }} /></td>
-                      <td><strong>{item.caption_ta}</strong></td>
-                      <td>{item.date}</td>
-                      <td>
-                        <button className="btn btn-danger" onClick={() => handleDeleteGallery(item.id)} style={{ padding: '0.2rem 0.5rem', fontSize: '0.75rem' }}>Delete</button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
             {/* Video Manager */}
             <div className="admin-panel-card">
               <h3>Video Feeds</h3>
               <form onSubmit={handleSaveVideo} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', margin: '1.5rem 0', padding: '1.5rem', border: '1px solid var(--border-color)', borderRadius: '6px' }}>
-                <h5>Create/Edit Video Embed link</h5>
+                <h5>Add Video Post</h5>
+
+                <div className="form-group">
+                  <label className="form-label">Video URL (YouTube, Instagram, etc) *</label>
+                  <input type="text" className="form-input" required placeholder="https://www.youtube.com/embed/XXXXX or other URL" value={videoForm.video_url} onChange={e => setVideoForm({ ...videoForm, video_url: e.target.value })} />
+                </div>
+
                 <div className="form-row-2">
                   <div className="form-group">
                     <label className="form-label">Video Title (English)</label>
@@ -1026,26 +977,20 @@ export default function AdminPanel() {
                   </div>
                 </div>
 
-                <div className="form-row-2">
-                  <div className="form-group">
-                    <label className="form-label">YouTube Embed URL *</label>
-                    <input type="text" className="form-input" required placeholder="https://www.youtube.com/embed/XXXXX" value={videoForm.video_url} onChange={e => setVideoForm({ ...videoForm, video_url: e.target.value })} />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Thumbnail Image URL</label>
-                    <input type="text" className="form-input" placeholder="/images/welcome.jpg or URL" value={videoForm.thumbnail_url} onChange={e => setVideoForm({ ...videoForm, thumbnail_url: e.target.value })} />
-                    <input type="file" accept="image/*" style={{ marginTop: '5px', fontSize: '0.8rem' }} onChange={(e) => handleFileUpload(e, 'thumbnail_url', setVideoForm)} />
-                  </div>
+                <div className="form-group">
+                  <label className="form-label">Thumbnail Image URL</label>
+                  <input type="text" className="form-input" placeholder="/images/welcome.jpg or URL" value={videoForm.thumbnail_url} onChange={e => setVideoForm({ ...videoForm, thumbnail_url: e.target.value })} />
+                  <input type="file" accept="image/*" style={{ marginTop: '5px', fontSize: '0.8rem' }} onChange={(e) => handleFileUpload(e, 'thumbnail_url', setVideoForm)} />
                 </div>
 
-                <button type="submit" className="form-submit-btn" style={{ maxWidth: '200px' }}>Save Video</button>
+                <button type="submit" className="form-submit-btn" style={{ maxWidth: '200px' }}>Upload Video Option</button>
               </form>
 
               <table className="admin-table">
                 <thead>
                   <tr>
                     <th>Title (Tamil)</th>
-                    <th>Embed URL</th>
+                    <th>Video URL</th>
                     <th>Action</th>
                   </tr>
                 </thead>

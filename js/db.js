@@ -343,7 +343,10 @@ const TVKDb = (() => {
   ]
 };
 
+  let inMemoryDb = null;
+
   const getDb = () => {
+    if (inMemoryDb) return JSON.parse(JSON.stringify(inMemoryDb));
     let db = localStorage.getItem(STORAGE_KEY);
     if (!db) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(seedData));
@@ -479,18 +482,34 @@ const TVKDb = (() => {
       }
 
       if (repaired || updated) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        } catch(e) {}
       }
-      return parsed;
+      inMemoryDb = parsed;
+      return JSON.parse(JSON.stringify(parsed));
     } catch (e) {
       console.error("Database corruption detected. Re-seeding database.", e);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seedData));
-      return seedData;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(seedData));
+      } catch(err) {}
+      inMemoryDb = seedData;
+      return JSON.parse(JSON.stringify(seedData));
     }
   };
 
   const saveDb = (data) => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    inMemoryDb = JSON.parse(JSON.stringify(data));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      if (e.name === 'QuotaExceededError' || e.code === 22) {
+        console.warn("Storage quota exceeded. Falling back to in-memory store. The file is being uploaded to the server.");
+        // We do NOT throw here, we want it to gracefully continue to the backend sync!
+      } else {
+        console.error("Failed to save to localStorage", e);
+      }
+    }
   };
 
   return {
@@ -663,7 +682,12 @@ const TVKDb = (() => {
 
     // ---------------- VIDEO GALLERY METHODS ----------------
     getVideos: () => {
-      return getDb().videos;
+      const vids = getDb().videos || [];
+      return [...vids].sort((a, b) => {
+        const timeA = a.date ? new Date(a.date).getTime() : parseInt(a.id.split('_')[1]);
+        const timeB = b.date ? new Date(b.date).getTime() : parseInt(b.id.split('_')[1]);
+        return timeB - timeA;
+      });
     },
     saveVideo: (item) => {
       const db = getDb();

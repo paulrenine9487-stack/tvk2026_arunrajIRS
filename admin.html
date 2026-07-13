@@ -1740,6 +1740,164 @@
     body.logged-in #admin-login-container {
       display: none !important;
     }
+    /* --- PREMIUM GOVERNMENT CMS STYLES (VIDEO SECTION) --- */
+    .gov-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border-color);
+    }
+    
+    .gov-card-header {
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1rem;
+    }
+    
+    .gov-card-header h4 {
+      font-size: 1.25rem;
+      color: var(--text-dark);
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .gov-card-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+    
+    .gov-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    
+    @media (max-width: 992px) {
+      .gov-grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    
+    @media (max-width: 768px) {
+      .gov-grid-3 { grid-template-columns: 1fr; }
+    }
+    
+    .gov-drag-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      background: #f8fafc;
+      transition: all 0.3s ease;
+      position: relative;
+      cursor: pointer;
+    }
+    
+    .gov-drag-zone:hover {
+      border-color: var(--primary);
+      background: #fff5f6;
+    }
+    
+    .gov-drag-zone i {
+      font-size: 2.5rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    
+    .gov-drag-zone p {
+      margin: 0 0 0.5rem 0;
+      font-weight: 500;
+      color: var(--text-dark);
+    }
+    
+    .gov-drag-zone span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    
+    .gov-drag-zone input[type="file"] {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    
+    .gov-file-preview {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #fff;
+    }
+    
+    .gov-file-preview.active {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .gov-file-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .gov-file-info img, .gov-file-info video {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    
+    .gov-file-details {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .gov-file-name { font-weight: 600; font-size: 0.9rem; }
+    .gov-file-meta { font-size: 0.8rem; color: var(--text-muted); }
+    
+    .gov-progress-container {
+      display: none;
+      margin-top: 1rem;
+    }
+    
+    .gov-progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+    
+    .gov-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    
+    .gov-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    
+    .gov-button-row {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-top: 2rem;
+    }
   </style>
   <!-- Google Analytics Integration -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3TTBN9ZV8T"></script>
@@ -1874,6 +2032,24 @@
           <button class="sidebar-sub-btn" data-panel="news" data-subfilter="comments" type="button">
             <i class="fas fa-circle"></i> Post Comments
           </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Events List" type="button">
+            <i class="fas fa-circle"></i> Events List
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Press Releases" type="button">
+            <i class="fas fa-circle"></i> Press Releases
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Welfare Activities" type="button">
+            <i class="fas fa-circle"></i> Welfare Activities
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Official Events" type="button">
+            <i class="fas fa-circle"></i> Official Events
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Greetings & Wishes" type="button">
+            <i class="fas fa-circle"></i> Greetings & Wishes
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Party Activities" type="button">
+            <i class="fas fa-circle"></i> Party Activities
+          </button>
         </div>
 
         <!-- Video Post -->
@@ -1881,10 +2057,10 @@
           <i class="fas fa-video"></i> Video Post <i class="fas fa-chevron-left submenu-caret"></i>
         </button>
         <div class="sidebar-submenu" id="submenu-video-post">
-          <button class="sidebar-sub-btn" data-panel="gallery" data-subfilter="video-add" type="button">
+          <button class="sidebar-sub-btn" data-panel="video-add" type="button">
             <i class="fas fa-circle"></i> Add Video Post
           </button>
-          <button class="sidebar-sub-btn" data-panel="gallery" data-subfilter="video-list" type="button">
+          <button class="sidebar-sub-btn" data-panel="video-list" type="button">
             <i class="fas fa-circle"></i> Video Post List
           </button>
         </div>
@@ -3542,6 +3718,9 @@
                 <option value="5">5</option>
                 <option value="10" selected>10</option>
                 <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="999999">All</option>
               </select>
               entries
             </div>
@@ -3689,111 +3868,284 @@
         </div>
       </section>
 
-      <!-- PANEL 4: GALLERY & VIDEOS -->
-      <section class="admin-panel" id="gallery-panel">
+      <!-- PANEL: ADD VIDEO POST -->
+      <section class="admin-panel" id="video-add-panel">
         <div class="panel-header">
-          <h3>Manage Visual Photo Gallery & Videos</h3>
-          <i class="far fa-image" style="color: var(--primary);"></i>
+          <h3>Add Video Post</h3>
+          <i class="fas fa-video" style="color: var(--primary);"></i>
         </div>
         
-        <div class="admin-grid-layout">
-          <!-- Left Forms -->
-          <div>
-            <!-- Photo add form -->
-            <div class="card-block">
-              <div class="card-block-title">Upload Photo to Gallery</div>
-              <form id="gallery-form">
-                <div class="form-group">
-                  <label class="form-label">Choose Event Photograph</label>
-                  <div class="form-file-uploader">
-                    <i class="far fa-image"></i>
-                    <span id="gallery-file-label">Select photo from local device <strong style="color: var(--primary);">[or Paste Ctrl+V here]</strong></span>
-                    <input type="file" id="gallery-file" accept="image/*">
-                  </div>
-                  <div class="image-preview-box" id="gallery-img-preview-box">
-                    <img src="" id="gallery-img-preview" alt="Upload preview">
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Photograph Web URL (Alternative to file upload)</label>
-                  <input type="text" class="form-input" id="gal-img-url" placeholder="https://unsplash.com/...">
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Photo Caption (English)</label>
-                  <input type="text" class="form-input" id="gal-caption-en" required placeholder="Explain the photograph context">
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Photo Caption (Tamil)</label>
-                  <input type="text" class="form-input" id="gal-caption-ta" required placeholder="புகைப்பட விளக்கத்தை எழுதவும்">
-                </div>
-                <button type="submit" class="btn btn-primary btn-full"><i class="fas fa-upload"></i> Upload to Gallery</button>
-              </form>
+        <div style="width: 100%; max-width: 900px; margin: 0 auto;">
+          <!-- PREMIUM VIDEO UPLOADER -->
+          <div class="gov-card">
+            <div class="gov-card-header">
+              <h4><i class="fas fa-video" style="color: var(--primary);"></i> Video Posts Management</h4>
+              <p class="gov-card-subtitle">Upload and manage YouTube, Instagram, Facebook, or uploaded videos for the public website.</p>
             </div>
             
-            <!-- Video add form -->
-            <div class="card-block">
-              <div class="card-block-title">Add YouTube Video Registry</div>
-              <form id="video-form">
+            <form id="video-form">
+              <!-- SECTION 1: Video Information -->
+              <h5 style="margin-bottom:1rem; color: var(--primary); font-size: 1.1rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem;">Section 1: Video Information</h5>
+              <div class="gov-grid-3" style="margin-bottom: 2rem;">
+                <div class="form-group">
+                  <label class="form-label">Video URL (YouTube, Insta, FB)</label>
+                  <input type="url" class="form-input" id="vid-url" placeholder="e.g. https://www.youtube.com/watch?v=...">
+                </div>
                 <div class="form-group">
                   <label class="form-label">Video Title (English)</label>
-                  <input type="text" class="form-input" id="vid-title-en" required placeholder="e.g. Swearing-in Ceremony Live">
+                  <input type="text" class="form-input" id="vid-title-en" placeholder="Enter English Title">
                 </div>
                 <div class="form-group">
                   <label class="form-label">Video Title (Tamil)</label>
-                  <input type="text" class="form-input" id="vid-title-ta" required placeholder="e.g. அமைச்சர் பதவி ஏற்பு நேரடி ஒளிபரப்பு">
+                  <input type="text" class="form-input" id="vid-title-ta" placeholder="Enter Tamil Title">
+                </div>
+              </div>
+
+              <!-- SECTION 2: Thumbnail Upload -->
+              <h5 style="margin-bottom:1rem; color: var(--primary); font-size: 1.1rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem;">Section 2: Thumbnail Upload</h5>
+              <div style="margin-bottom: 2rem;">
+                <div class="gov-drag-zone" id="thumb-drag-zone">
+                  <i class="far fa-image"></i>
+                  <p>Drag & Drop Thumbnail or Click to Upload</p>
+                  <span>Supported: JPG, PNG, WEBP (Max: 5MB)</span>
+                  <input type="file" id="vid-thumb-file" accept="image/jpeg, image/png, image/webp">
+                </div>
+                
+                <div class="gov-file-preview" id="thumb-preview-box">
+                  <div class="gov-file-info">
+                    <img src="" id="vid-img-preview" alt="Thumbnail">
+                    <div class="gov-file-details">
+                      <span class="gov-file-name" id="thumb-file-name">filename.jpg</span>
+                      <span class="gov-file-meta" id="thumb-file-size">1.2 MB</span>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:0.5rem;">
+                    <button type="button" class="btn" style="background:#e2e8f0; color:#1e293b;" onclick="document.getElementById('vid-thumb-file').click()">Replace</button>
+                    <button type="button" class="btn" style="background:#fee2e2; color:#ef4444;" id="thumb-remove-btn">Remove</button>
+                  </div>
+                </div>
+                <div style="margin-top:0.5rem;">
+                  <input type="text" class="form-input" id="vid-thumb-url" placeholder="Or paste Image URL instead">
+                </div>
+              </div>
+
+              <!-- SECTION 3: Video Upload -->
+              <h5 style="margin-bottom:1rem; color: var(--primary); font-size: 1.1rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem;">Section 3: Local Video Upload</h5>
+              <div style="margin-bottom: 2rem;">
+                <div class="gov-drag-zone" id="video-drag-zone">
+                  <i class="fas fa-film"></i>
+                  <p>Upload Video File</p>
+                  <span>Supported: MP4, MOV, AVI, WEBM (Max size limited by local memory)</span>
+                  <input type="file" id="vid-file" accept="video/mp4, video/quicktime, video/x-msvideo, video/webm">
+                </div>
+                
+                <div class="gov-progress-container" id="video-progress-container">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem; font-size:0.85rem; color:var(--text-muted);">
+                    <span id="video-progress-text">Uploading...</span>
+                    <span id="video-progress-percent">0%</span>
+                  </div>
+                  <div class="gov-progress-bar">
+                    <div class="gov-progress-fill" id="video-progress-fill"></div>
+                  </div>
+                </div>
+                
+                <div class="gov-file-preview" id="video-preview-box">
+                  <div class="gov-file-info">
+                    <video src="" id="vid-file-preview" style="display:none;" controls></video>
+                    <div class="gov-file-details">
+                      <span class="gov-file-name" id="video-file-name">video.mp4</span>
+                      <span class="gov-file-meta" id="video-file-size">15 MB</span>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:0.5rem;">
+                    <button type="button" class="btn" style="background:#e2e8f0; color:#1e293b;" onclick="document.getElementById('vid-file').click()">Replace</button>
+                    <button type="button" class="btn" style="background:#fee2e2; color:#ef4444;" id="video-remove-btn">Remove</button>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- SECTION 4: Publication -->
+              <h5 style="margin-bottom:1rem; color: var(--primary); font-size: 1.1rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem;">Section 4: Publication Options</h5>
+              <div style="margin-bottom: 2rem;">
+                <div class="gov-grid-3">
+                  <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-input" id="vid-status">
+                      <option value="Published">Published</option>
+                      <option value="Draft">Draft</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Visibility</label>
+                    <select class="form-input" id="vid-visibility">
+                      <option value="Public">Public</option>
+                      <option value="Private">Private</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="display:flex; align-items:center; height:100%;">
+                    <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; font-weight:500;">
+                      <input type="checkbox" id="vid-featured" style="width:20px; height:20px; accent-color:var(--primary);">
+                      Mark as Featured Video
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BUTTONS -->
+              <div class="gov-button-row">
+                <button type="button" class="btn" style="background:#fff; border:1px solid #cbd5e1; color:var(--text-dark);" onclick="if(window.resetVideoForm) window.resetVideoForm(); else document.getElementById('video-form').reset()">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="padding-left:2rem; padding-right:2rem;"><i class="fas fa-save"></i> Save Video</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL: VIDEO POST LIST -->
+      <section class="admin-panel" id="video-list-panel">
+        <div class="panel-header">
+          <h3>Video Post List</h3>
+          <i class="fas fa-list" style="color: var(--primary);"></i>
+        </div>
+        
+        <div style="width: 100%; max-width: 1200px; margin: 0 auto;">
+          <div class="card-block">
+            <div class="card-block-title">Video Playlist Catalog</div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+              <div style="font-size:0.9rem; color:#475569; display:inline-flex; align-items:center; gap:0.5rem;">
+                Show 
+                <select class="entries-select" id="video-list-length" style="padding:0.35rem 0.5rem; border:1px solid #cbd5e1; border-radius:4px; font-size:0.9rem;">
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="999999">All</option>
+                </select>
+                entries
+              </div>
+              <div style="display:inline-flex; align-items:center; gap:0.5rem;">
+                <label style="font-size:0.9rem; color:#475569;">Search:</label>
+                <input type="text" id="video-list-search" style="padding:0.35rem 0.75rem; border:1px solid #cbd5e1; border-radius:4px; font-size:0.9rem;" placeholder="Search videos...">
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Thumbnail</th>
+                    <th>Video Title (English)</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="videos-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; flex-wrap:wrap; gap:1rem;">
+              <div id="video-list-info" style="font-size:0.9rem; color:#64748b;">
+                Showing 0 to 0 of 0 entries
+              </div>
+              <div class="pagination-container" id="video-list-pagination" style="display:flex; gap:0.25rem;">
+                <!-- Pagination buttons generated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL: GALLERY (PHOTO LIBRARY) -->
+      <section class="admin-panel" id="gallery-panel">
+        <div class="panel-header">
+          <h3>Media Library</h3>
+          <i class="fas fa-photo-video" style="color: var(--primary);"></i>
+        </div>
+        
+        <div style="width: 100%; max-width: 1200px; margin: 0 auto; display:flex; flex-direction:column; gap:2rem;">
+          
+          <!-- Photo Upload Form -->
+          <div class="card-block">
+            <div class="card-block-title">Upload Photo</div>
+            <form id="gallery-form">
+              <div class="form-group">
+                <label class="form-label">Photo Upload</label>
+                <input type="file" id="gallery-file" class="form-input" accept="image/*">
+                <small id="gallery-file-label" style="display:block; margin-top:0.5rem;">Select photo from local device [or Paste Ctrl+V here]</small>
+                <div id="gallery-img-preview-box" style="display:none; margin-top:1rem;">
+                  <img id="gallery-img-preview" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius:4px;">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Image URL (Optional fallback)</label>
+                <input type="url" id="gal-img-url" class="form-input" placeholder="https://...">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Caption (English)</label>
+                  <input type="text" id="gal-caption-en" class="form-input">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">YouTube Video URL</label>
-                  <input type="url" class="form-input" id="vid-url" required placeholder="e.g. https://www.youtube.com/watch?v=...">
+                  <label class="form-label">Caption (Tamil)</label>
+                  <input type="text" id="gal-caption-ta" class="form-input">
                 </div>
-                <div class="form-group">
-                  <label class="form-label">Custom Video Thumbnail URL (Optional)</label>
-                  <input type="text" class="form-input" id="vid-thumb-url" placeholder="e.g. https://unsplash.com/...">
-                </div>
-                <button type="submit" class="btn btn-primary btn-full"><i class="fas fa-plus"></i> Save Video Link</button>
-              </form>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i> Upload Photo</button>
+            </form>
+          </div>
+
+          <!-- Photo List -->
+          <div class="card-block">
+            <div class="card-block-title">Photo List</div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+              <div style="font-size:0.9rem; color:#475569; display:inline-flex; align-items:center; gap:0.5rem;">
+                Show 
+                <select class="entries-select" id="gallery-list-length" style="padding:0.35rem 0.5rem; border:1px solid #cbd5e1; border-radius:4px; font-size:0.9rem;">
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="999999">All</option>
+                </select>
+                entries
+              </div>
+              <div style="display:inline-flex; align-items:center; gap:0.5rem;">
+                <label style="font-size:0.9rem; color:#475569;">Search:</label>
+                <input type="text" id="gallery-list-search" style="padding:0.35rem 0.75rem; border:1px solid #cbd5e1; border-radius:4px; font-size:0.9rem;" placeholder="Search photos...">
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Photo</th>
+                    <th>Caption</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="gallery-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; flex-wrap:wrap; gap:1rem;">
+              <div id="gallery-list-info" style="font-size:0.9rem; color:#64748b;">
+                Showing 0 to 0 of 0 entries
+              </div>
+              <div class="pagination-container" id="gallery-list-pagination" style="display:flex; gap:0.25rem;">
+                <!-- Pagination buttons generated via JS -->
+              </div>
             </div>
           </div>
           
-          <!-- Right management lists -->
-          <div>
-            <div class="card-block">
-              <div class="card-block-title">Gallery Photo Catalog</div>
-              <div class="table-container">
-                <table class="admin-table">
-                  <thead>
-                    <tr>
-                      <th>Image</th>
-                      <th>Caption (Tamil)</th>
-                      <th>Upload Date</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="gallery-table-body">
-                    <!-- Rendered dynamically -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            
-            <div class="card-block">
-              <div class="card-block-title">Video Playlist Catalog</div>
-              <div class="table-container">
-                <table class="admin-table">
-                  <thead>
-                    <tr>
-                      <th>Thumbnail</th>
-                      <th>Video Title (English)</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="videos-table-body">
-                    <!-- Rendered dynamically -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 

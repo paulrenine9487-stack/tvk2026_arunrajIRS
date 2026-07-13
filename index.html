@@ -460,10 +460,20 @@
       <div class="video-center-layout">
         <!-- Main immersive player frame -->
         <div class="main-video-showcase">
-          <div class="iframe-container">
+          <div class="iframe-container" id="video-container-wrapper">
             <iframe id="video-player-frame" src="https://www.youtube.com/embed/s4a47eu-SIE" allowfullscreen></iframe>
           </div>
           <h4 id="video-playing-title" style="margin-top: 1rem; color: #fff; font-family: var(--font-title); font-size: 1.25rem;">Dr. K. G. Arunraj | Latest Interview</h4>
+        </div>
+        
+        <!-- Video Playlist Sidebar -->
+        <div class="video-playlist-sidebar">
+          <div class="playlist-header">
+            <h4><i class="fas fa-list-ul"></i> More Videos</h4>
+          </div>
+          <div class="playlist-items" id="video-list-sidebar">
+            <!-- Dynamically populated by app.js -->
+          </div>
         </div>
       </div>
     </div>

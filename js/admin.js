@@ -21,16 +21,26 @@ document.addEventListener("DOMContentLoaded", () => {
   let popularPostsLimit = 10;
   let popularPostsSearch = "";
 
-  // Post List pagination and search state
+  // Post List pagination, search, and sorting state
   let newsListPage = 1;
   let newsListLimit = 10;
   let newsListSearch = "";
+  let newsListSortCol = "";
+  let newsListSortDesc = false;
+
+  // Media List states
+  let galleryListPage = 1;
+  let galleryListLimit = 10;
+  let videoListPage = 1;
+  let videoListLimit = 10;
 
   // Active Base64 Upload Buffers
   let newsImageBase64 = "";
   let galleryImageBase64 = "";
   let mlaProfileImageBase64 = "";
   let apImageBase64 = "";
+  let videoThumbBase64 = "";
+  let videoFileBase64 = "";
 
   const elements = {
     sidebarBtns: document.querySelectorAll(".sidebar-btn"),
@@ -63,6 +73,11 @@ document.addEventListener("DOMContentLoaded", () => {
     galleryTableBody: document.getElementById("gallery-table-body"),
     videoForm: document.getElementById("video-form"),
     videosTableBody: document.getElementById("videos-table-body"),
+    videoFileInput: document.getElementById("vid-thumb-file"),
+    videoImgPreview: document.getElementById("vid-img-preview"),
+    videoImgPreviewBox: document.getElementById("vid-img-preview-box"),
+    videoFileMainInput: document.getElementById("vid-file"),
+    videoFilePreview: document.getElementById("vid-file-preview"),
     
     // Grievance inbox
     grievancesTableBody: document.getElementById("grievances-table-body"),
@@ -103,6 +118,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const panelId = btn.getAttribute("data-panel");
     if (!panelId) return;
 
+    // Reset search when switching panels
+    newsListSearch = "";
+    const listSearchInput = document.getElementById("news-list-search");
+    if (listSearchInput) {
+      listSearchInput.value = "";
+    }
+
     // Remove active class from all main and sub buttons
     elements.sidebarBtns.forEach(b => b.classList.remove("active"));
     submenuBtns.forEach(sb => sb.classList.remove("active"));
@@ -129,12 +151,6 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (subfilter === "list") {
           const catalog = document.getElementById("gallery-table-body");
           if (catalog) catalog.closest(".card-block").scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else if (subfilter === "video-add") {
-          const videoForm = document.getElementById("video-form");
-          if (videoForm) videoForm.closest(".card-block").scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else if (subfilter === "video-list") {
-          const videosTable = document.getElementById("videos-table-body");
-          if (videosTable) videosTable.closest(".card-block").scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       }, 100);
     } else if (panelId === "settings") {
@@ -222,7 +238,10 @@ document.addEventListener("DOMContentLoaded", () => {
       loadProjectsTable();
     } else if (currentPanel === "gallery") {
       loadGalleryTable();
+    } else if (currentPanel === "video-list") {
       loadVideosTable();
+    } else if (currentPanel === "video-add") {
+      // Initialize form or leave blank
     } else if (currentPanel === "grievances") {
       loadGrievanceInbox();
     } else if (currentPanel === "seo") {
@@ -1116,7 +1135,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const panelHeaderTitle = document.querySelector("#news-panel .panel-header h3");
     const tableHeader = document.querySelector("#news-panel .admin-table thead");
 
-    if (newsListFilter === "comments") {
+    if (newsListFilter === "breaking") {
+      if (panelHeaderTitle) panelHeaderTitle.textContent = "Breaking Post List";
+    } else if (newsListFilter === "story") {
+      if (panelHeaderTitle) panelHeaderTitle.textContent = "Story Manage";
+    } else if (newsListFilter === "comments") {
       if (panelHeaderTitle) panelHeaderTitle.textContent = "Post Comments";
       
       // Update Table header for comments
@@ -1135,6 +1158,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       loadCommentsTable();
       return;
+    } else {
+      if (panelHeaderTitle) panelHeaderTitle.textContent = "Post List";
     }
 
     // Reset Table header for standard news list
@@ -1143,29 +1168,35 @@ document.addEventListener("DOMContentLoaded", () => {
         <tr>
           <th style="width: 50px; text-align:center;">Sl</th>
           <th style="width: 100px;">Image</th>
-          <th>Title</th>
-          <th>Category</th>
-          <th>Sub category</th>
-          <th>Hit</th>
+          <th class="sortable-col" data-sort="title" style="cursor:pointer;">Title <i class="fas fa-sort"></i></th>
+          <th class="sortable-col" data-sort="category" style="cursor:pointer;">Category <i class="fas fa-sort"></i></th>
+          <th class="sortable-col" data-sort="subcategory" style="cursor:pointer;">Sub category <i class="fas fa-sort"></i></th>
+          <th class="sortable-col" data-sort="hits" style="cursor:pointer;">Hit <i class="fas fa-sort"></i></th>
           <th>Post by</th>
-          <th>Release date</th>
-          <th>Post date</th>
+          <th class="sortable-col" data-sort="date" style="cursor:pointer;">Release date <i class="fas fa-sort"></i></th>
+          <th class="sortable-col" data-sort="date" style="cursor:pointer;">Post date <i class="fas fa-sort"></i></th>
           <th>Language</th>
           <th>Status</th>
           <th style="width: 150px; text-align:center;">Action</th>
         </tr>
       `;
+      
+      // Bind sort events
+      tableHeader.querySelectorAll(".sortable-col").forEach(th => {
+        th.addEventListener("click", () => {
+          const col = th.getAttribute("data-sort");
+          if (newsListSortCol === col) {
+            newsListSortDesc = !newsListSortDesc; // Toggle
+          } else {
+            newsListSortCol = col;
+            newsListSortDesc = false;
+          }
+          loadNewsTable();
+        });
+      });
     }
 
-    if (panelHeaderTitle) {
-      if (newsListFilter === "breaking") {
-        panelHeaderTitle.textContent = "Breaking Posts";
-      } else if (newsListFilter === "story") {
-        panelHeaderTitle.textContent = "Story Manage";
-      } else {
-        panelHeaderTitle.textContent = "Post List";
-      }
-    }
+    // End of header updates
 
     let news = TVKDb.getNews() || [];
     
@@ -1174,6 +1205,8 @@ document.addEventListener("DOMContentLoaded", () => {
       news = news.filter(item => item.is_breaking === true);
     } else if (newsListFilter === "story") {
       news = news.filter(item => item.is_recommanded === true || item.is_featured === true);
+    } else if (newsListFilter !== "all" && newsListFilter !== "comments") {
+      news = news.filter(item => item.category === newsListFilter);
     }
 
     // Filter news based on search input query
@@ -1183,6 +1216,32 @@ document.addEventListener("DOMContentLoaded", () => {
         return (item.title_ta && item.title_ta.toLowerCase().includes(q)) ||
                (item.title_en && item.title_en.toLowerCase().includes(q)) ||
                (item.category && item.category.toLowerCase().includes(q));
+      });
+    }
+
+    // Sort news globally
+    if (newsListSortCol) {
+      news.sort((a, b) => {
+        let valA = a[newsListSortCol];
+        let valB = b[newsListSortCol];
+        
+        if (newsListSortCol === "date") {
+          valA = valA ? new Date(valA).getTime() : 0;
+          valB = valB ? new Date(valB).getTime() : 0;
+        } else if (newsListSortCol === "title") {
+          valA = (a.title_ta || a.title_en || "").toLowerCase();
+          valB = (b.title_ta || b.title_en || "").toLowerCase();
+        } else if (newsListSortCol === "hits") {
+          valA = a.hits || 0;
+          valB = b.hits || 0;
+        } else if (typeof valA === "string") {
+          valA = valA.toLowerCase();
+          valB = (valB || "").toLowerCase();
+        }
+
+        if (valA < valB) return newsListSortDesc ? 1 : -1;
+        if (valA > valB) return newsListSortDesc ? -1 : 1;
+        return 0;
       });
     }
 
@@ -1316,7 +1375,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const slNo = startIndex + index + 1;
       
       // Get associated news article title
-      const linkedNews = news.find(n => n.id === item.news_id);
+      const linkedNews = news.find(n => n.id === item.post_id);
       const postTitle = linkedNews ? (linkedNews.title_ta || linkedNews.title_en) : "General Site Comment";
 
       // Status pill
@@ -1471,6 +1530,42 @@ document.addEventListener("DOMContentLoaded", () => {
       newsListLimit = parseInt(e.target.value, 10);
       newsListPage = 1;
       loadNewsTable();
+    });
+  }
+
+  // Bind video list controls
+  const videoSearchInput = document.getElementById("video-list-search");
+  if (videoSearchInput) {
+    videoSearchInput.addEventListener("input", (e) => {
+      videoListPage = 1; 
+      loadVideosTable();
+    });
+  }
+
+  const videoLengthSelect = document.getElementById("video-list-length");
+  if (videoLengthSelect) {
+    videoLengthSelect.addEventListener("change", (e) => {
+      videoListLimit = parseInt(e.target.value, 10);
+      videoListPage = 1;
+      loadVideosTable();
+    });
+  }
+
+  // Bind gallery list controls
+  const gallerySearchInput = document.getElementById("gallery-list-search");
+  if (gallerySearchInput) {
+    gallerySearchInput.addEventListener("input", (e) => {
+      galleryListPage = 1; 
+      loadGalleryTable();
+    });
+  }
+
+  const galleryLengthSelect = document.getElementById("gallery-list-length");
+  if (galleryLengthSelect) {
+    galleryLengthSelect.addEventListener("change", (e) => {
+      galleryListLimit = parseInt(e.target.value, 10);
+      galleryListPage = 1;
+      loadGalleryTable();
     });
   }
 
@@ -1682,33 +1777,195 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // ---------------- 4. GALLERY & VIDEO PANEL ----------------
-  elements.galleryFileInput.addEventListener("change", (e) => {
-    if (e.target.files.length > 0) {
-      processImageUpload(e.target.files[0], (base64) => {
-        galleryImageBase64 = base64;
-        if (elements.galleryImgPreview) {
-          elements.galleryImgPreview.src = base64;
-          elements.galleryImgPreview.style.display = "block";
-        }
-        if (elements.galleryImgPreviewBox) {
-          elements.galleryImgPreviewBox.style.display = "block";
-        }
-        const uploadLabel = document.getElementById("gallery-file-label");
-        if (uploadLabel) uploadLabel.textContent = "Image loaded successfully!";
-      });
+  if (elements.galleryFileInput) {
+    elements.galleryFileInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) {
+        processImageUpload(e.target.files[0], (base64) => {
+          galleryImageBase64 = base64;
+          if (elements.galleryImgPreview) {
+            elements.galleryImgPreview.src = base64;
+            elements.galleryImgPreview.style.display = "block";
+          }
+          if (elements.galleryImgPreviewBox) {
+            elements.galleryImgPreviewBox.style.display = "block";
+          }
+          const uploadLabel = document.getElementById("gallery-file-label");
+          if (uploadLabel) uploadLabel.textContent = "Image loaded successfully!";
+        });
+      }
+    });
+  }
+
+  // --- PREMIUM VIDEO UPLOAD LOGIC ---
+  const thumbDragZone = document.getElementById("thumb-drag-zone");
+  const thumbPreviewBox = document.getElementById("thumb-preview-box");
+  const thumbRemoveBtn = document.getElementById("thumb-remove-btn");
+  const videoDragZone = document.getElementById("video-drag-zone");
+  const videoPreviewBox = document.getElementById("video-preview-box");
+  const videoRemoveBtn = document.getElementById("video-remove-btn");
+  const videoProgressContainer = document.getElementById("video-progress-container");
+  const videoProgressPercent = document.getElementById("video-progress-percent");
+  const videoProgressFill = document.getElementById("video-progress-fill");
+
+  const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  // Thumbnail Handlers
+  const handleThumbnailUpload = (file) => {
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Thumbnail image exceeds 5MB limit.");
+      return;
     }
-  });
+    processImageUpload(file, (base64) => {
+      videoThumbBase64 = base64;
+      document.getElementById("thumb-file-name").textContent = file.name;
+      document.getElementById("thumb-file-size").textContent = formatFileSize(file.size);
+      elements.videoImgPreview.src = base64;
+      elements.videoImgPreview.style.display = "block";
+      thumbDragZone.style.display = "none";
+      thumbPreviewBox.classList.add("active");
+    });
+  };
+
+  if (elements.videoFileInput && thumbDragZone) {
+    elements.videoFileInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) handleThumbnailUpload(e.target.files[0]);
+    });
+    
+    thumbDragZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      thumbDragZone.style.borderColor = "var(--primary)";
+      thumbDragZone.style.background = "#fff5f6";
+    });
+    thumbDragZone.addEventListener("dragleave", (e) => {
+      e.preventDefault();
+      thumbDragZone.style.borderColor = "#cbd5e1";
+      thumbDragZone.style.background = "#f8fafc";
+    });
+    thumbDragZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      thumbDragZone.style.borderColor = "#cbd5e1";
+      thumbDragZone.style.background = "#f8fafc";
+      if (e.dataTransfer.files.length > 0) {
+        elements.videoFileInput.files = e.dataTransfer.files;
+        handleThumbnailUpload(e.dataTransfer.files[0]);
+      }
+    });
+    
+    thumbRemoveBtn.addEventListener("click", () => {
+      videoThumbBase64 = "";
+      elements.videoFileInput.value = "";
+      thumbPreviewBox.classList.remove("active");
+      thumbDragZone.style.display = "block";
+    });
+  }
+
+  // Video Handlers
+  const handleVideoUpload = (file) => {
+    // Simulated Progress Bar for Local File Read
+    videoDragZone.style.display = "none";
+    videoProgressContainer.style.display = "block";
+    let progress = 0;
+    
+    // Simulate upload speed before actually reading into memory to give user feedback
+    const interval = setInterval(() => {
+      progress += Math.random() * 15;
+      if (progress > 95) progress = 95;
+      videoProgressFill.style.width = `${progress}%`;
+      videoProgressPercent.textContent = `${Math.round(progress)}%`;
+    }, 100);
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      clearInterval(interval);
+      videoProgressFill.style.width = `100%`;
+      videoProgressPercent.textContent = `100%`;
+      
+      setTimeout(() => {
+        videoFileBase64 = ev.target.result;
+        document.getElementById("video-file-name").textContent = file.name;
+        document.getElementById("video-file-size").textContent = formatFileSize(file.size);
+        elements.videoFilePreview.src = videoFileBase64;
+        elements.videoFilePreview.style.display = "block";
+        
+        videoProgressContainer.style.display = "none";
+        videoPreviewBox.classList.add("active");
+      }, 500);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  if (elements.videoFileMainInput && videoDragZone) {
+    elements.videoFileMainInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) handleVideoUpload(e.target.files[0]);
+    });
+    
+    videoDragZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      videoDragZone.style.borderColor = "var(--primary)";
+      videoDragZone.style.background = "#fff5f6";
+    });
+    videoDragZone.addEventListener("dragleave", (e) => {
+      e.preventDefault();
+      videoDragZone.style.borderColor = "#cbd5e1";
+      videoDragZone.style.background = "#f8fafc";
+    });
+    videoDragZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      videoDragZone.style.borderColor = "#cbd5e1";
+      videoDragZone.style.background = "#f8fafc";
+      if (e.dataTransfer.files.length > 0) {
+        elements.videoFileMainInput.files = e.dataTransfer.files;
+        handleVideoUpload(e.dataTransfer.files[0]);
+      }
+    });
+
+    videoRemoveBtn.addEventListener("click", () => {
+      videoFileBase64 = "";
+      elements.videoFileMainInput.value = "";
+      videoPreviewBox.classList.remove("active");
+      elements.videoFilePreview.src = "";
+      videoProgressFill.style.width = `0%`;
+      videoProgressPercent.textContent = `0%`;
+      videoDragZone.style.display = "block";
+    });
+  }
 
   const loadGalleryTable = () => {
-    const gallery = TVKDb.getGallery();
+    let gallery = TVKDb.getGallery() || [];
     elements.galleryTableBody.innerHTML = "";
     
-    if (gallery.length === 0) {
+    // Search filter
+    const searchInput = document.getElementById("gallery-list-search");
+    let q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    if (q) {
+      gallery = gallery.filter(item => {
+        return (item.caption_ta && item.caption_ta.toLowerCase().includes(q)) ||
+               (item.caption_en && item.caption_en.toLowerCase().includes(q));
+      });
+    }
+
+    const totalEntries = gallery.length;
+    const startIndex = (galleryListPage - 1) * galleryListLimit;
+    const endIndex = Math.min(startIndex + galleryListLimit, totalEntries);
+    const paginatedGallery = gallery.slice(startIndex, endIndex);
+
+    if (paginatedGallery.length === 0) {
       elements.galleryTableBody.innerHTML = `<tr><td colspan="4" class="text-center" style="color: var(--text-muted);">No gallery items.</td></tr>`;
+      
+      const infoEl = document.getElementById("gallery-list-info");
+      if (infoEl) infoEl.textContent = "Showing 0 to 0 of 0 entries";
+      const pagEl = document.getElementById("gallery-list-pagination");
+      if (pagEl) pagEl.innerHTML = "";
       return;
     }
 
-    gallery.forEach(item => {
+    paginatedGallery.forEach(item => {
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><img class="table-thumb" src="${item.image_url}" alt="Gallery" onerror="this.src='images/welcome.jpg'"></td>
@@ -1723,6 +1980,37 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
       elements.galleryTableBody.appendChild(tr);
     });
+
+    const infoEl = document.getElementById("gallery-list-info");
+    if (infoEl) {
+      infoEl.textContent = `Showing ${startIndex + 1} to ${endIndex} of ${totalEntries} entries`;
+    }
+
+    const pagEl = document.getElementById("gallery-list-pagination");
+    if (pagEl) {
+      pagEl.innerHTML = "";
+      const totalPages = Math.ceil(totalEntries / galleryListLimit);
+      
+      const prevBtn = document.createElement("button");
+      prevBtn.className = `btn btn-pagination ${galleryListPage === 1 ? 'disabled' : ''}`;
+      prevBtn.textContent = "Previous";
+      prevBtn.onclick = () => { if (galleryListPage > 1) { galleryListPage--; loadGalleryTable(); } };
+      pagEl.appendChild(prevBtn);
+
+      for (let i = 1; i <= totalPages; i++) {
+        const pBtn = document.createElement("button");
+        pBtn.className = `btn btn-pagination ${galleryListPage === i ? 'active' : ''}`;
+        pBtn.textContent = i;
+        pBtn.onclick = () => { galleryListPage = i; loadGalleryTable(); };
+        pagEl.appendChild(pBtn);
+      }
+
+      const nextBtn = document.createElement("button");
+      nextBtn.className = `btn btn-pagination ${galleryListPage === totalPages || totalPages === 0 ? 'disabled' : ''}`;
+      nextBtn.textContent = "Next";
+      nextBtn.onclick = () => { if (galleryListPage < totalPages) { galleryListPage++; loadGalleryTable(); } };
+      pagEl.appendChild(nextBtn);
+    }
   };
 
   // Event delegation for gallery table
@@ -1731,43 +2019,42 @@ document.addEventListener("DOMContentLoaded", () => {
     if (deleteBtn && deleteBtn.dataset.id) window.deleteGalleryItem(deleteBtn.dataset.id);
   });
 
-  elements.galleryForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    
-    const caption_en = document.getElementById("gal-caption-en").value.trim();
-    const caption_ta = document.getElementById("gal-caption-ta").value.trim();
-    const textUrl = document.getElementById("gal-img-url").value.trim();
+  if (elements.galleryForm) {
+    elements.galleryForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      
+      const captionEn = document.getElementById("gal-caption-en").value;
+      const captionTa = document.getElementById("gal-caption-ta").value;
+      const textUrl = document.getElementById("gal-img-url").value;
+      
+      const image_url = galleryImageBase64 || textUrl || "https://images.unsplash.com/photo-1541872703-74c5e44368f9?q=80&w=800&auto=format&fit=crop";
 
-    let image_url = galleryImageBase64 || textUrl;
-
-    if (!image_url || !caption_en || !caption_ta) {
-      alert("Please provide captions and select/enter an image.");
-      return;
-    }
-
-    const item = {
-      caption_en,
-      caption_ta,
-      image_url,
-      date: new Date().toISOString().split("T")[0]
-    };
-
-    TVKDb.saveGalleryItem(item);
-    showAdminAlert("Photo added to the Gallery successfully!", "success");
-    
-    elements.galleryForm.reset();
-    galleryImageBase64 = "";
-    if (elements.galleryImgPreview) {
-      elements.galleryImgPreview.src = "";
-      elements.galleryImgPreview.style.display = "none";
-    }
-    if (elements.galleryImgPreviewBox) {
-      elements.galleryImgPreviewBox.style.display = "none";
-    }
-    const uploadLabel = document.getElementById("gallery-file-label");
-    if (uploadLabel) uploadLabel.textContent = "Select photo from local device";
-    loadPanelData();
-  });
+      if (!captionEn || !captionTa) {
+        alert("Please fill in both English and Tamil captions.");
+        return;
+      }
+      
+      const newGal = {
+        id: "gal_" + Date.now(),
+        image_url,
+        caption_en: captionEn,
+        caption_ta: captionTa,
+        date: new Date().toISOString()
+      };
+      
+      TVKDb.saveGallery(newGal);
+      
+      showAdminAlert("Photo uploaded to Gallery.", "success");
+      elements.galleryForm.reset();
+      galleryImageBase64 = "";
+      if (elements.galleryImgPreview) elements.galleryImgPreview.src = "";
+      if (elements.galleryImgPreviewBox) elements.galleryImgPreviewBox.style.display = "none";
+      const uploadLabel = document.getElementById("gallery-file-label");
+      if (uploadLabel) uploadLabel.textContent = "Select photo from local device [or Paste Ctrl+V here]";
+      
+      loadPanelData();
+    });
+  }
 
   window.deleteGalleryItem = (id) => {
     if (confirm("Delete this photo from the gallery?")) {
@@ -1780,55 +2067,191 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Video management
   const loadVideosTable = () => {
-    const vids = TVKDb.getVideos();
+    let vids = TVKDb.getVideos() || [];
     elements.videosTableBody.innerHTML = "";
     
-    if (vids.length === 0) {
-      elements.videosTableBody.innerHTML = `<tr><td colspan="4" class="text-center" style="color: var(--text-muted);">No videos listed.</td></tr>`;
+    // Search filter
+    const searchInput = document.getElementById("video-list-search");
+    let q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    if (q) {
+      vids = vids.filter(item => {
+        return (item.title_en && item.title_en.toLowerCase().includes(q)) ||
+               (item.title_ta && item.title_ta.toLowerCase().includes(q));
+      });
+    }
+
+    const totalEntries = vids.length;
+    const startIndex = (videoListPage - 1) * videoListLimit;
+    const endIndex = Math.min(startIndex + videoListLimit, totalEntries);
+    const paginatedVids = vids.slice(startIndex, endIndex);
+
+    if (paginatedVids.length === 0) {
+      elements.videosTableBody.innerHTML = `<tr><td colspan="3" class="text-center" style="color: var(--text-muted);">No videos listed.</td></tr>`;
+      
+      const infoEl = document.getElementById("video-list-info");
+      if (infoEl) infoEl.textContent = "Showing 0 to 0 of 0 entries";
+      const pagEl = document.getElementById("video-list-pagination");
+      if (pagEl) pagEl.innerHTML = "";
       return;
     }
 
-    vids.forEach(item => {
+    paginatedVids.forEach(item => {
+      const url = item.video_url || item.url || '';
+      const displayUrl = url.startsWith('data:video') ? '[Local Video File]' : url;
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><img class="table-thumb" src="${item.thumbnail_url}" alt="Video thumb"></td>
         <td>
           <div style="font-weight:700;">${item.title_en}</div>
-          <div style="font-size:0.75rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; max-width: 300px;">URL: ${item.video_url}</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; max-width: 300px;">URL: ${displayUrl}</div>
         </td>
         <td>
+          <button class="action-btn action-btn-edit" onclick="window.editVideoItem('${item.id}')" style="margin-right:0.5rem; background:#eff6ff; color:#3b82f6;"><i class="fas fa-edit"></i> Edit</button>
           <button class="action-btn action-btn-delete" onclick="window.deleteVideoItem('${item.id}')"><i class="fas fa-trash-alt"></i> Delete</button>
         </td>
       `;
       elements.videosTableBody.appendChild(tr);
     });
+
+    const infoEl = document.getElementById("video-list-info");
+    if (infoEl) {
+      infoEl.textContent = `Showing ${startIndex + 1} to ${endIndex} of ${totalEntries} entries`;
+    }
+
+    const pagEl = document.getElementById("video-list-pagination");
+    if (pagEl) {
+      pagEl.innerHTML = "";
+      const totalPages = Math.ceil(totalEntries / videoListLimit);
+      
+      const prevBtn = document.createElement("button");
+      prevBtn.className = `btn btn-pagination ${videoListPage === 1 ? 'disabled' : ''}`;
+      prevBtn.textContent = "Previous";
+      prevBtn.onclick = () => { if (videoListPage > 1) { videoListPage--; loadVideosTable(); } };
+      pagEl.appendChild(prevBtn);
+
+      for (let i = 1; i <= totalPages; i++) {
+        const pBtn = document.createElement("button");
+        pBtn.className = `btn btn-pagination ${videoListPage === i ? 'active' : ''}`;
+        pBtn.textContent = i;
+        pBtn.onclick = () => { videoListPage = i; loadVideosTable(); };
+        pagEl.appendChild(pBtn);
+      }
+
+      const nextBtn = document.createElement("button");
+      nextBtn.className = `btn btn-pagination ${videoListPage === totalPages || totalPages === 0 ? 'disabled' : ''}`;
+      nextBtn.textContent = "Next";
+      nextBtn.onclick = () => { if (videoListPage < totalPages) { videoListPage++; loadVideosTable(); } };
+      pagEl.appendChild(nextBtn);
+    }
   };
 
   elements.videoForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const title_en = document.getElementById("vid-title-en").value.trim();
     const title_ta = document.getElementById("vid-title-ta").value.trim();
-    const video_url = document.getElementById("vid-url").value.trim();
-    const thumbnail_url = document.getElementById("vid-thumb-url").value.trim() || "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=800&auto=format&fit=crop";
+    const video_url_text = document.getElementById("vid-url").value.trim();
+    const textUrl = document.getElementById("vid-thumb-url").value.trim();
+    
+    // Publish Options
+    const status = document.getElementById("vid-status").value;
+    const visibility = document.getElementById("vid-visibility").value;
+    const isFeatured = document.getElementById("vid-featured").checked;
+    
+    const final_video_url = videoFileBase64 || video_url_text;
+    const thumbnail_url = videoThumbBase64 || textUrl || "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=800&auto=format&fit=crop";
 
-    if (!title_en || !title_ta || !video_url) {
-      alert("Please fill in video details.");
+    if (!title_en || !title_ta || !final_video_url) {
+      alert("Please fill in video details or upload a video file.");
       return;
     }
 
     const vid = {
       title_en,
       title_ta,
-      video_url,
-      thumbnail_url
+      video_url: final_video_url,
+      thumbnail_url,
+      status,
+      visibility,
+      isFeatured,
+      date: new Date().toISOString()
     };
 
+    if (editingVideoId) {
+      vid.id = editingVideoId;
+    }
+
     TVKDb.saveVideo(vid);
-    showAdminAlert("YouTube video link registered successfully!", "success");
+    showAdminAlert(editingVideoId ? "Video updated successfully!" : "Video registered successfully!", "success");
     
-    elements.videoForm.reset();
-    loadPanelData();
+    window.resetVideoForm();
+    
+    // Switch to video-list panel
+    const listBtn = document.querySelector('.sidebar-sub-btn[data-panel="video-list"]');
+    if (listBtn) listBtn.click();
+    else loadPanelData();
   });
+
+  window.resetVideoForm = () => {
+    editingVideoId = null;
+    elements.videoForm.reset();
+    videoThumbBase64 = "";
+    videoFileBase64 = "";
+    if (document.getElementById("thumb-preview-box")) {
+      document.getElementById("thumb-preview-box").classList.remove("active");
+      document.getElementById("thumb-drag-zone").style.display = "block";
+    }
+    if (document.getElementById("video-preview-box")) {
+      document.getElementById("video-preview-box").classList.remove("active");
+      document.getElementById("video-drag-zone").style.display = "block";
+    }
+  };    if (document.getElementById("thumb-preview-box")) {
+      document.getElementById("thumb-preview-box").classList.remove("active");
+      document.getElementById("thumb-drag-zone").style.display = "block";
+    }
+    if (document.getElementById("video-preview-box")) {
+      document.getElementById("video-preview-box").classList.remove("active");
+      document.getElementById("video-drag-zone").style.display = "block";
+    }
+    
+  window.editVideoItem = (id) => {
+    const vids = TVKDb.getVideos();
+    const item = vids.find(v => v.id === id);
+    if (!item) return;
+
+    editingVideoId = id;
+    
+    document.getElementById("vid-title-en").value = item.title_en || "";
+    document.getElementById("vid-title-ta").value = item.title_ta || "";
+    
+    // Handle URL/File populate
+    if (item.video_url && item.video_url.startsWith("http")) {
+      document.getElementById("vid-url").value = item.video_url;
+      videoFileBase64 = "";
+    } else {
+      document.getElementById("vid-url").value = "";
+      videoFileBase64 = item.video_url || ""; // Base64 data
+    }
+
+    if (item.thumbnail_url && item.thumbnail_url.startsWith("http") && !item.thumbnail_url.includes("unsplash")) {
+      document.getElementById("vid-thumb-url").value = item.thumbnail_url;
+      videoThumbBase64 = "";
+    } else {
+      document.getElementById("vid-thumb-url").value = "";
+      videoThumbBase64 = item.thumbnail_url || "";
+    }
+
+    document.getElementById("vid-status").value = item.status || "Published";
+    document.getElementById("vid-visibility").value = item.visibility || "Public";
+    document.getElementById("vid-featured").checked = item.isFeatured || false;
+
+    // Switch to form panel
+    const addBtn = document.querySelector('.sidebar-sub-btn[data-panel="video-add"]');
+    if (addBtn) addBtn.click();
+    else {
+      document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("video-add-panel").classList.add("active");
+    }
+  };
 
   window.deleteVideoItem = (id) => {
     if (confirm("Delete this video registry?")) {

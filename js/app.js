@@ -891,17 +891,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Set initial main video iframe source if not loaded
     const initialVid = allVideos[0];
-    if (initialVid && elements.videoPlayerFrame && !elements.videoPlayerFrame.src) {
-      elements.videoPlayerFrame.src = initialVid.video_url;
-      const playingTitle = document.getElementById("video-playing-title");
-      if (playingTitle) playingTitle.textContent = initialVid[`title_${currentLang}`];
+    if (initialVid && elements.videoPlayerFrame) {
+      if (!elements.videoPlayerFrame.src || elements.videoPlayerFrame.src === window.location.href || elements.videoPlayerFrame.src === '') {
+        const urlToPlay = initialVid.video_url || initialVid.url || '';
+        playSelectedVideo(urlToPlay, null);
+        const playingTitle = document.getElementById("video-playing-title");
+        if (playingTitle) playingTitle.textContent = initialVid[`title_${currentLang}`];
+      }
     }
 
     allVideos.forEach((vid, index) => {
       const card = document.createElement("div");
       card.className = `video-item-row ${index === 0 ? "active" : ""}`;
       card.onclick = () => {
-        playSelectedVideo(vid.video_url, card);
+        const urlToPlay = vid.video_url || vid.url || '';
+        playSelectedVideo(urlToPlay, card);
         const playingTitle = document.getElementById("video-playing-title");
         if (playingTitle) playingTitle.textContent = vid[`title_${currentLang}`];
       };
@@ -918,9 +922,32 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const playSelectedVideo = (url, cardEl) => {
-    if (elements.videoPlayerFrame) elements.videoPlayerFrame.src = url;
-    document.querySelectorAll(".video-item-row").forEach(c => c.classList.remove("active"));
-    cardEl.classList.add("active");
+    const container = document.querySelector('.iframe-container');
+    if (container) {
+      if (!url) {
+        container.innerHTML = `<p style="text-align:center; padding:2rem; color:var(--text-muted);">Invalid Video URL</p>`;
+      } else if (url.startsWith('data:video')) {
+        container.innerHTML = `<video id="video-player-frame" src="${url}" controls autoplay style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; border: none;"></video>`;
+      } else if (url.includes('instagram.com')) {
+        // Automatically detect Instagram
+        const instaUrl = url.split('?')[0] + 'embed';
+        container.innerHTML = `<iframe id="video-player-frame" src="${instaUrl}" allowtransparency="true" allowfullscreen="true" frameborder="0" scrolling="no" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; border: none;"></iframe>`;
+      } else if (url.includes('facebook.com')) {
+        // Automatically detect Facebook
+        const fbUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=0&width=560`;
+        container.innerHTML = `<iframe id="video-player-frame" src="${fbUrl}" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; border: none; overflow:hidden;"></iframe>`;
+      } else {
+        container.innerHTML = `<iframe id="video-player-frame" src="${url}" allowfullscreen style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; border: none;"></iframe>`;
+      }
+      elements.videoPlayerFrame = document.getElementById("video-player-frame");
+    } else if (elements.videoPlayerFrame) {
+      elements.videoPlayerFrame.src = url;
+    }
+    
+    if (cardEl) {
+      document.querySelectorAll(".video-item-row").forEach(c => c.classList.remove("active"));
+      cardEl.classList.add("active");
+    }
   };
 
   // ---------------- PUBLIC SERVICES INFO SYSTEM ----------------
