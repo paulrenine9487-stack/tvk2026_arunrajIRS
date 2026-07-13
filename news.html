@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. K. G. Arunraj MLA | TVK Tiruchengodu Constituency Portal</title>
+  
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Core Design System stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Google Analytics Integration -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3TTBN9ZV8T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-3TTBN9ZV8T');
+  </script>
+</head>
+<body>
+
+  <!-- 1. SLIM TOP UTILITY BAR -->
+  <div class="top-bar">
+    <div class="container top-bar-content">
+      <div class="top-bar-left">
+        <span class="live-time" id="live-time-node">Loading local date & time...</span>
+      </div>
+      <div class="top-bar-right">
+        <!-- Social Media Pinned Icons -->
+        <div class="social-links">
+          <a id="social-fb" href="https://www.facebook.com/people/Arunraaj-TVK/61579221207463/#" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a id="social-tw" href="https://x.com/arunraajkg" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a>
+          <a id="social-ig" href="https://www.instagram.com/arunraajkg/?hl=en" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a id="social-yt" href="https://www.youtube.com/results?search_query=arunraj+tvk" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+        </div>
+        <div class="utility-divider">|</div>
+        <!-- Language Switch Toggler -->
+        <button class="lang-toggle notranslate" id="lang-toggle-btn" translate="no">English</button>
+        <!-- Dynamic Dark Mode Switch Toggler -->
+        <button class="theme-toggle" id="theme-toggle-btn" title="Toggle Dark/Light Mode">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breaking News Marquee Ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker-title" data-i18n="breaking_news">முக்கிய செய்திகள்</div>
+    <div class="ticker-marquee">
+      <span id="marquee-text">Loading breaking announcements...</span>
+    </div>
+  </div>
+
+  <!-- 2. MAIN HEADER BRANDING -->
+  <header class="main-header">
+    <div class="container header-content">
+      <div class="brand-area">
+        <!-- Left Logo: MLA Candidate Photo -->
+        <img src="images/arunraj.png" alt="Candidate Dr. K. G. Arunraj" style="height: 80px; width: 80px; object-fit: cover; border-radius: 50%; border: 3px solid var(--secondary); box-shadow: var(--shadow-md); flex-shrink: 0;">
+        <div class="brand-text">
+          <h1 id="brand-title">தமிழக வெற்றி கழகம் (தவெக)</h1>
+          <p id="brand-sub">திருச்செங்கோடு சட்டமன்ற தொகுதி & மாண்புமிகு அமைச்சரின் இணையதளம்</p>
+        </div>
+      </div>
+      
+      <!-- Redesigned Right Section Layout Row -->
+      <div class="header-right-row">
+        <!-- Search Bar - Flexible width -->
+        <div class="header-search-grow">
+          <div class="search-box-wrap">
+            <input type="text" class="search-input" id="news-search" placeholder="செய்திகளை தேடுக..." data-i18n="search_placeholder">
+            <i class="fas fa-search search-icon"></i>
+          </div>
+        </div>
+
+        <!-- Mobile Second Row Container -->
+        <div class="header-mobile-second-row">
+          <!-- Compact MLA Grievance button (reduced size) -->
+          <a href="#grievance" class="action-btn-petition-compact">
+            <i class="far fa-edit"></i> <span><span data-i18n="nav_grievance">Grievance</span></span>
+          </a>
+
+          <!-- TVK Vijay Sir circular photo -->
+          <div class="mla-right-logo-wrap-new">
+            <img class="tvk-logo-circle" src="images/tvklogo.png" alt="TVK Party Logo">
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. STICKY BRANDED NAVIGATION MENU -->
+  <nav class="navbar">
+    <div class="container nav-links-container">
+      <!-- Mobile Collapsible Menu Toggle Icon -->
+      <button class="mobile-menu-toggle" id="menu-toggle-btn" title="Toggle Navigation Menu">
+        <i class="fas fa-bars"></i>
+      </button>
+      
+      <div class="nav-links" id="nav-links-menu" style="position: static;">
+        <div class="nav-item-dropdown">
+          <a href="index.html" class="active" data-i18n="nav_home">முகப்பு</a>
+        </div>
+        
+        <div class="nav-item-dropdown">
+          <a href="index.html#news" onclick="filterNewsByCategory('Constituency Work')"><span data-i18n="filter_constituency">தொகுதி பணிகள்</span></a>
+        </div>
+
+        <div class="nav-item-dropdown">
+          <a href="index.html#news" onclick="filterNewsByCategory('Welfare Activities')"><span data-i18n="filter_welfare">நலத்திட்ட உதவிகள்</span></a>
+        </div>
+
+        <div class="nav-item-dropdown">
+          <a href="index.html#news" onclick="filterNewsByCategory('Press Releases')"><span data-i18n="filter_press">அறிக்கைகள்</span></a>
+        </div>
+
+        <div class="nav-item-dropdown">
+          <a href="index.html#news" onclick="filterNewsByCategory('Greetings & Wishes')"><span data-i18n="filter_greetings">வாழ்த்துக்கள்</span></a>
+        </div>
+
+        <div class="nav-item-dropdown">
+          <a href="index.html#news" onclick="filterNewsByCategory('Official Events')"><span data-i18n="filter_official">அதிகாரப்பூர்வ நிகழ்வுகள்</span></a>
+        </div>
+
+        <div class="nav-item-dropdown">
+          <a href="index.html#news" onclick="filterNewsByCategory('Party Activities')"><span data-i18n="filter_party">கட்சி செயல்பாடுகள்</span></a>
+        </div>
+
+        <div class="nav-item-dropdown">
+          <a href="index.html#videos" data-i18n="nav_videos">காணொளிகள்</a>
+        </div>
+
+        <div class="nav-item-dropdown">
+          <a href="index.html#contact" data-i18n="nav_contact">தொடர்புக்கு</a>
+        </div>
+      </div>
+
+      <!-- Right Quick Admin Portal Redirect Button -->
+      <div class="nav-right-group">
+        <a href="admin.html" class="admin-nav-btn" target="_blank">
+          <i class="fas fa-lock"></i> <span data-i18n="nav_admin">Admin</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+  <!-- NEWS DETAIL CONTENT -->
+  <main class="news-detail-page section-padding" style="background-color: var(--bg-body); padding-top: 2rem;">
+    <div class="container news-detail-container" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+      
+      <!-- Left Column: Article Content -->
+      <article class="news-article-content" style="background: var(--bg-card); padding: 2rem; border-radius: 8px; box-shadow: var(--shadow-sm);">
+        
+        <!-- Breadcrumbs -->
+        <div class="breadcrumbs" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          <a href="index.html" style="color: var(--primary); text-decoration: none;">Home</a> / 
+          <span id="breadcrumb-category">News</span> / 
+          <span id="breadcrumb-title" style="color: var(--text-color);">Title</span>
+        </div>
+
+        <!-- Title -->
+        <h1 id="detail-title" style="font-family: var(--font-title); font-size: 2.2rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem; line-height: 1.3;">Loading...</h1>
+
+        <!-- Meta info -->
+        <div class="article-meta" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <div style="font-size: 0.9rem; color: var(--text-muted);">
+            <span id="detail-date"><i class="far fa-calendar-alt"></i> Loading...</span> | 
+            <span><i class="far fa-user"></i> Admin</span>
+          </div>
+          <!-- Share buttons -->
+          <div class="share-buttons" style="display: flex; gap: 0.5rem;">
+            <button style="border: 1px solid var(--border-color); background: none; color: var(--text-color); padding: 0.4rem 0.6rem; cursor: pointer; border-radius: 4px;" onclick="window.print()"><i class="fas fa-print"></i></button>
+            <a href="https://facebook.com/drarunrajtvk" target="_blank" style="background: #3b5998; color: #fff; padding: 0.4rem 0.6rem; border-radius: 4px; text-decoration: none;"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://twitter.com/drarunrajtvk" target="_blank" style="background: #1da1f2; color: #fff; padding: 0.4rem 0.6rem; border-radius: 4px; text-decoration: none;"><i class="fab fa-twitter"></i></a>
+            <a href="https://wa.me/?text=Check%20out%20this%20news" target="_blank" style="background: #25d366; color: #fff; padding: 0.4rem 0.6rem; border-radius: 4px; text-decoration: none;"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+
+        <!-- Featured Image -->
+        <div style="margin-bottom: 2rem;">
+          <img id="detail-img" src="" alt="News Image" style="width: 100%; height: auto; border-radius: 8px; box-shadow: var(--shadow-sm);" referrerpolicy="no-referrer">
+        </div>
+
+        <!-- Content -->
+        <div id="detail-content" style="font-size: 1.1rem; line-height: 1.8; color: var(--text-color); margin-bottom: 2rem;">
+          Loading content...
+        </div>
+
+        <!-- Tags -->
+        <div class="article-tags" style="border-top: 1px solid var(--border-color); padding-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+          <span style="font-weight: bold; color: var(--text-color);">Tags:</span>
+          <span id="detail-category-tag" style="background: rgba(144,2,32,0.1); color: var(--primary); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; border: 1px solid var(--primary);">News</span>
+        </div>
+
+      </article>
+
+      <!-- Right Column: Sidebar -->
+      <aside class="news-sidebar" style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Top News Widget -->
+        <div class="sidebar-widget" style="background: var(--bg-card); border-radius: 8px; padding: 1.5rem; box-shadow: var(--shadow-sm);">
+          <div class="category-ribbon" style="margin-bottom: 1rem;">
+            <h3 style="font-size: 1.2rem;">சமீபத்திய செய்திகள்</h3>
+            <span class="ribbon-decor" style="font-size: 0.7rem;">Top News</span>
+          </div>
+          <div id="sidebar-latest-news" style="display: flex; flex-direction: column; gap: 1rem;">
+            <!-- dynamically populated -->
+            Loading...
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+    
+    <!-- Related News Row (Full Width) -->
+    <div class="container" style="margin-top: 3rem;">
+        <div class="category-ribbon" style="margin-bottom: 1rem;">
+            <h3 style="font-size: 1.5rem;">தொடர்புடைய செய்திகள்</h3>
+            <span class="ribbon-decor" style="font-size: 0.8rem;">Related News</span>
+        </div>
+        <div id="related-news-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+            <!-- dynamically populated -->
+        </div>
+    </div>
+  </main>
+<footer class="main-footer">
+    <div class="container footer-grid">
+      <!-- Col 1: About TVK Tiruchengodu -->
+      <div class="footer-col">
+        <div class="footer-about-logo">
+          <img class="tvk-logo" src="images/tvklogo.png" alt="TVK Logo" style="width: 45px; height: 45px;">
+          <h3 data-i18n="party_name_ta">தமிழக வெற்றி கழகம்</h3>
+        </div>
+        <p class="footer-about-text" id="footer-desc">
+          திருச்செங்கோடு தொகுதி சட்டமன்ற உறுப்பினரும் மாண்புமிகு வணிகவரி மற்றும் பதிவுத் துறை அமைச்சருமான டாக்டர் கே. ஜி. அருண்ராஜ் அவர்களின் அதிகாரப்பூர்வ மக்கள் தொடர்பு இணையதளம்.
+        </p>
+      </div>
+      
+      <!-- Col 2: Navigation Links -->
+      <div class="footer-col">
+        <h4 data-i18n="footer_links_title">இணைப்புகள்</h4>
+        <ul class="footer-links">
+          <li><a href="index.html"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> <span data-i18n="nav_home">முகப்பு</span></a></li>
+          <li><a href="#about"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> <span data-i18n="nav_about">அமைச்சர் பற்றி</span></a></li>
+          <li><a href="#news"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> <span data-i18n="nav_news">செய்திகள்</span></a></li>
+          <li><a href="#projects"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> <span data-i18n="nav_projects">திருச்செங்கோடு திட்டங்கள்</span></a></li>
+        </ul>
+      </div>
+      
+      <!-- Col 3: Contacts -->
+      <div class="footer-col">
+        <h4 data-i18n="footer_contact_title">அலுவலக முகவரி</h4>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+          <div class="footer-contact-text" id="footer-address">No. 46, South Car Street, Tiruchengodu, Namakkal - 637211</div>
+        </div>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><i class="fas fa-phone-alt"></i></div>
+          <div class="footer-contact-text">
+            <a id="phone-link" href="tel:+914288252444">+91 4288 252 444</a>
+          </div>
+        </div>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><i class="fas fa-envelope"></i></div>
+          <div class="footer-contact-text">
+            <a id="email-link" href="mailto:tiruchengodu.mla@tvk.org.in">tiruchengodu.mla@tvk.org.in</a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Col 4: Newsletter -->
+      <div class="footer-col">
+        <h4 data-i18n="footer_newsletter_title">இணைந்திருங்கள்</h4>
+        <div class="newsletter-box">
+          <p data-i18n="footer_newsletter_desc">திருச்செங்கோடு தொகுதி வளர்ச்சிப் பணிகள் குறித்த வாராந்திர விபரங்களை மின்னஞ்சலில் பெறுக.</p>
+          <form class="newsletter-form" id="newsletter-form">
+            <input type="email" class="newsletter-input" id="newsletter-input" required placeholder="மின்னஞ்சல் முகவரி" data-i18n="form_email">
+            <button type="submit" class="newsletter-btn" id="newsletter-btn" data-i18n="footer_newsletter_btn">பதிவு செய்</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Footer Bottom rights -->
+    <div class="container footer-bottom">
+      <div id="footer-copyright">© 2026 அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை. தமிழக வெற்றி கழகம் திருச்செங்கோடு தொகுதி.</div>
+      <div class="footer-bottom-links">
+        <a href="#grievance">Grievance Helpline</a>
+        <a href="admin.html" target="_blank">Admin Control</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 17. IMMERSIVE MODAL OVERLAY (NEWS READER & LIGHTBOX PLAYER) -->
+  <div class="modal" id="info-modal">
+    <div class="modal-content">
+      <span class="modal-close" id="modal-close-btn">&times;</span>
+      <div class="modal-body" id="modal-body-content">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified local client data-persistence layer -->
+  <script src="js/db.js"></script>
+  <!-- Main portal rendering & translation scripts -->
+  <script src="js/app.js"></script>
+  <script src="js/news_detail.js"></script>
+  <script>
+    if (window.location.search.includes('mode=editor')) {
+      const editorScript = document.createElement('script');
+      editorScript.src = 'js/layout-editor.js';
+      document.body.appendChild(editorScript);
+    }
+  </script>
+</body>
+</html>
+
