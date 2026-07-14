@@ -1,4 +1,4 @@
-const db = require('../config/db');
+// fetchController - fetches external RSS/news content
 const https = require('https');
 const http = require('http');
 

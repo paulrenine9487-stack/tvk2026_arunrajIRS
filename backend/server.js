@@ -88,7 +88,8 @@ if (fs.existsSync(frontendBuildPath)) {
   app.use(express.static(frontendBuildPath));
 }
 
-// ==================== CONTROLLER IMPORTS ====================
+// ==================== DATABASE & CONTROLLER IMPORTS ====================
+const db = require('./config/db'); // Initialize MySQL pool
 const authController = require('./controllers/authController');
 const settingsController = require('./controllers/settingsController');
 const cmsController = require('./controllers/cmsController');
@@ -127,6 +128,7 @@ app.delete('/api/videos/:id', authMiddleware, cmsController.deleteVideo);
 
 // 7. Grievance Routing
 app.post('/api/grievances', cmsController.submitGrievance);
+app.post('/api/grievance', cmsController.submitGrievance);
 app.get('/api/grievances', authMiddleware, cmsController.getGrievances);
 
 // 8. Upload File Route

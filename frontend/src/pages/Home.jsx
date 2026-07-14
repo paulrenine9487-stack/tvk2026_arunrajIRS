@@ -1,788 +1,836 @@
-import React, { useContext, useState, useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
-import { AppContext } from '../AppContext';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useApp } from '../AppContext';
 import api from '../services/api';
 
-const newsCategories = [
-  'Constituency Work',
-  'Welfare Activities',
-  'Press Releases',
-  'Greetings & Wishes',
-  'Official Events',
-  'Party Activities'
-];
+// Helper to format date
+const formatDate = (dateStr, lang) => {
+  if (!dateStr) return '';
+  const dateObj = new Date(dateStr);
+  if (isNaN(dateObj.getTime())) return '';
+  if (lang === 'en') {
+    return dateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  } else {
+    const monthsTamil = ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"];
+    return `${dateObj.getDate()} ${monthsTamil[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+  }
+};
+
+const getCategoryTamil = (cat) => {
+  const categoriesTamil = {
+    "Constituency Work": "தொகுதி பணிகள்",
+    "Welfare Activities": "நலத்திட்ட உதவிகள்",
+    "Press Releases": "அறிக்கைகள்",
+    "Greetings & Wishes": "வாழ்த்துக்கள்",
+    "Official Events": "அதிகாரப்பூர்வ நிகழ்வுகள்",
+    "Party Activities": "கட்சி செயல்பாடுகள்",
+    "Party Alliance": "கூட்டணி",
+    "Governance": "நிர்வாகம்"
+  };
+  return categoriesTamil[cat] || cat;
+};
 
 export default function Home() {
-  const { 
-    currentLang, siteConfig, allNews, allProjects, allGallery, allVideos, 
-    formatDateString, getCategoryTamil, t, activeCategoryFilter, setActiveCategoryFilter
-  } = useContext(AppContext);
-
-  const [searchParams] = useSearchParams();
+  const { currentLang, t } = useApp();
   const navigate = useNavigate();
-
-  // Search state
+  const [news, setNews] = useState([]);
+  const [videos, setVideos] = useState([]);
+  const [activeVideo, setActiveVideo] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('All');
 
-  // Grievance form state
-  const [grievanceName, setGrievanceName] = useState('');
-  const [grievancePhone, setGrievancePhone] = useState('');
-  const [grievanceEmail, setGrievanceEmail] = useState('');
-  const [grievanceWard, setGrievanceWard] = useState('Ward 1');
-  const [grievanceType, setGrievanceType] = useState('Drinking Water');
-  const [grievanceDetails, setGrievanceDetails] = useState('');
-  const [grievanceStatus, setGrievanceStatus] = useState({ type: '', msg: '' });
+  // Grievance Form State
+  const [grievanceForm, setGrievanceForm] = useState({ name: '', phone: '', email: '', ward: '', type: '', description: '' });
+  const [grievanceStatus, setGrievanceStatus] = useState(null); // { success: true, trackingId } or { error: '' }
   const [submittingGrievance, setSubmittingGrievance] = useState(false);
 
-  // Video player modal state
-  const [activeVideoUrl, setActiveVideoUrl] = useState('');
-
-  // Stats Counters state
-  const [votesCount, setVotesCount] = useState(0);
-  const [marginCount, setMarginCount] = useState(0);
-  const [projectsCount, setProjectsCount] = useState(0);
-  const [grievanceCount, setGrievanceCount] = useState(0);
-
-  // Parse search query from URL parameter if loaded
-  useEffect(() => {
-    const searchVal = searchParams.get('search');
-    if (searchVal) {
-      setSearchQuery(searchVal);
-      setTimeout(() => {
-        const newsEl = document.getElementById('news');
-        if (newsEl) newsEl.scrollIntoView({ behavior: 'smooth' });
-      }, 500);
-    }
-  }, [searchParams]);
-
-  // Sync window-level search events (from Header SearchDropdown)
-  useEffect(() => {
-    const handleSearchEvent = (e) => {
-      setSearchQuery(e.detail || '');
-      setTimeout(() => {
-        const newsEl = document.getElementById('news');
-        if (newsEl) newsEl.scrollIntoView({ behavior: 'smooth' });
-      }, 300);
-    };
-    window.addEventListener('tvk_home_search', handleSearchEvent);
-    return () => window.removeEventListener('tvk_home_search', handleSearchEvent);
-  }, []);
-
-  // Handle category menu clicks
-  useEffect(() => {
-    if (activeCategoryFilter) {
-      setActiveTab(activeCategoryFilter);
-      setActiveCategoryFilter(null);
-    }
-  }, [activeCategoryFilter, setActiveCategoryFilter]);
-
-  // Stats counters animations
-  useEffect(() => {
-    const animateStat = (targetVal, setter, duration = 1500) => {
-      let startTime = null;
-      const step = (timestamp) => {
-        if (!startTime) startTime = timestamp;
-        const progress = Math.min((timestamp - startTime) / duration, 1);
-        setter(Math.floor(progress * targetVal));
-        if (progress < 1) {
-          window.requestAnimationFrame(step);
-        }
-      };
-      window.requestAnimationFrame(step);
-    };
-
-    // TVK namakkal stats
-    animateStat(148200, setVotesCount);
-    animateStat(28712, setMarginCount);
-    animateStat(84, setProjectsCount);
-    animateStat(3920, setGrievanceCount);
-  }, []);
-
-  // Submit Grievance Petition Handler
-  const handleGrievanceSubmit = async (e) => {
-    e.preventDefault();
-    if (!grievanceName.trim() || !grievancePhone.trim() || !grievanceDetails.trim()) {
-      setGrievanceStatus({ type: 'error', msg: t.form_error });
-      return;
-    }
-
-    setSubmittingGrievance(true);
-    setGrievanceStatus({ type: '', msg: '' });
-
+  // Fetch initial data
+  const fetchData = useCallback(async () => {
     try {
-      const res = await api.post('/grievances', {
-        name: grievanceName,
-        phone: grievancePhone,
-        email: grievanceEmail,
-        ward: grievanceWard,
-        problem_type: grievanceType,
-        details: grievanceDetails
-      });
-
-      if (res.data.success) {
-        setGrievanceStatus({ 
-          type: 'success', 
-          msg: `${t.form_success}${res.data.trackingId}` 
-        });
-        // Clear fields
-        setGrievanceName('');
-        setGrievancePhone('');
-        setGrievanceEmail('');
-        setGrievanceDetails('');
-      } else {
-        setGrievanceStatus({ type: 'error', msg: t.form_error });
+      const [newsRes, videosRes] = await Promise.all([
+        api.get('/news'),
+        api.get('/videos')
+      ]);
+      const newsData = Array.isArray(newsRes.data) ? newsRes.data : [];
+      const videosData = Array.isArray(videosRes.data) ? videosRes.data : [];
+      setNews(newsData);
+      setVideos(videosData);
+      if (videosData.length > 0) {
+        setActiveVideo(videosData[0]);
       }
     } catch (err) {
-      setGrievanceStatus({ type: 'error', msg: err.message || t.form_error });
+      console.error('Failed to load home page data:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // Handle scroll to hash
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash) {
+      setTimeout(() => {
+        const el = document.querySelector(hash);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 300);
+    }
+  }, [window.location.hash]);
+
+  // Expose category filtering globally for navbar links
+  useEffect(() => {
+    window.filterNewsByCategory = (category) => {
+      setActiveCategory(category);
+      const newsEl = document.getElementById('news');
+      if (newsEl) {
+        newsEl.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+    window.clearCategoryFilter = () => {
+      setActiveCategory(null);
+    };
+    return () => {
+      delete window.filterNewsByCategory;
+      delete window.clearCategoryFilter;
+    };
+  }, []);
+
+  // Filter news based on search and category
+  const getFilteredNews = () => {
+    return news.filter(item => {
+      const matchesCategory = !activeCategory || item.category === activeCategory;
+      const titleText = item[`title_${currentLang}`] || '';
+      const contentText = item[`content_${currentLang}`] || '';
+      const matchesSearch = !searchQuery ||
+        titleText.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        contentText.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+  };
+
+  const filteredNews = getFilteredNews();
+
+  // News detail navigation
+  const openNewsDetail = (id) => {
+    navigate(`/news/${id}`);
+  };
+
+  // Grievance Submit Handler
+  const handleGrievanceSubmit = async (e) => {
+    e.preventDefault();
+    setSubmittingGrievance(true);
+    setGrievanceStatus(null);
+    try {
+      const res = await api.post('/grievances', {
+        name: grievanceForm.name,
+        phone: grievanceForm.phone,
+        email: grievanceForm.email,
+        ward: grievanceForm.ward,
+        type: grievanceForm.type,
+        description: grievanceForm.description
+      });
+      if (res.data.success) {
+        setGrievanceStatus({ success: true, trackingId: res.data.trackingId });
+        setGrievanceForm({ name: '', phone: '', email: '', ward: '', type: '', description: '' });
+      } else {
+        setGrievanceStatus({ error: 'Grievance submission failed. Please check fields.' });
+      }
+    } catch (err) {
+      setGrievanceStatus({ error: err.response?.data?.error || 'Failed to connect to server.' });
     } finally {
       setSubmittingGrievance(false);
     }
   };
 
-  // Filter logic for News Hub
-  const getFilteredNews = () => {
-    return allNews.filter(item => {
-      // 1. Filter by search query
-      const title = (item[`title_${currentLang}`] || '').toLowerCase();
-      const content = (item[`content_${currentLang}`] || '').toLowerCase();
-      const category = (item.category || '').toLowerCase();
-      const matchesSearch = title.includes(searchQuery.toLowerCase()) || 
-                            content.includes(searchQuery.toLowerCase()) || 
-                            category.includes(searchQuery.toLowerCase());
-      
-      // 2. Filter by Category tab
-      if (activeTab === 'All') return matchesSearch;
-      return matchesSearch && item.category === activeTab;
-    });
+  const getYouTubeId = (url) => {
+    if (!url) return 's4a47eu-SIE';
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : url;
   };
 
-  // Sections dynamic ordering configuration
-  const defaultOrder = [
-    "home",
-    "dynamic-category-feeds",
-    "news",
-    "community",
-    "initiatives",
-    "videos",
-    "voices",
-    "data-highlights",
-    "about",
-    "grievance",
-    "contact"
-  ];
-  const sectionOrder = (siteConfig.section_order && Array.isArray(siteConfig.section_order) && siteConfig.section_order.length > 0)
-    ? siteConfig.section_order 
-    : defaultOrder;
+  if (loading) {
+    return <div className="loading-placeholder" style={{ padding: '5rem', textAlign: 'center' }}>Loading TVK Tiruchengodu Portal...</div>;
+  }
 
-  const hiddenSections = siteConfig.hidden_sections || [];
+  // Hero Grid news assignment
+  const featuredHero = news.find(n => n.is_featured) || news[0];
+  const stackedHero = news.filter(n => n.id !== (featuredHero?.id)).slice(0, 2);
+  const trendingHero = news.filter(n => n.id !== (featuredHero?.id)).slice(2, 6);
 
-  const filteredNews = getFilteredNews();
-  const featuredNews = allNews.filter(n => n.is_featured && n.status_active !== false).slice(0, 1)[0] || allNews[0];
-  const latestUpdates = allNews.filter(n => n.id !== (featuredNews ? featuredNews.id : '')).slice(0, 4);
+  // Latest Articles assignments
+  const latestFeatured = filteredNews[0];
+  const latestList = filteredNews.slice(1, 9);
+  const latestBottom = filteredNews.slice(9, 12).length > 0 ? filteredNews.slice(9, 12) : filteredNews.slice(1, 4);
 
-  // Dynamic layout category feeds helper
-  const homePositions = siteConfig.home_positions || [];
-  const currentLangText = currentLang === 'en' ? 'English' : 'Tamil';
-  const activePositions = homePositions.filter(pos => pos.status && pos.lang === currentLangText);
-
-  // Breaking Alert news settings
-  const breakingTitle = siteConfig[`breaking_title_${currentLang}`] || siteConfig.breaking_title;
-  const isBreakingActive = (siteConfig.breaking_status || 'Active') === 'Active';
-  const isBannerClosed = sessionStorage.getItem('tvk_breaking_banner_closed') === 'true';
-  const [showBreakingBanner, setShowBreakingBanner] = useState(isBreakingActive && !isBannerClosed && !!breakingTitle);
-
-  const handleCloseBreakingBanner = () => {
-    sessionStorage.setItem('tvk_breaking_banner_closed', 'true');
-    setShowBreakingBanner(false);
-  };
+  // Community news assignments
+  const communityNews = news.filter(n => n.category === "Welfare Activities" || n.category === "Constituency Work");
+  const communityGrid = communityNews.slice(0, 6);
+  const communitySidebarHero = communityNews[6] || communityNews[0];
+  const communitySidebarList = communityNews.slice(1, 5);
 
   return (
-    <div className="home-page-layout">
-      {/* 1. Breaking News Alert Banner */}
-      {showBreakingBanner && (
-        <div className="ticker-wrap" id="top-breaking-post-banner">
-          <div className="ticker-banner-inner" id="breaking-banner-inner" style={{ backgroundColor: siteConfig.breaking_bg_color || 'rgba(122, 12, 26, 0.1)' }}>
-            <span className="ticker-badge" id="breaking-banner-category">
-              {currentLang === 'en' ? (siteConfig.breaking_category || 'Announcements') : getCategoryTamil(siteConfig.breaking_category || 'Announcements')}
-            </span>
-            <div className="ticker-slider-track">
-              <span className="ticker-slider-text" id="breaking-banner-title" style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-color)' }}>
-                {breakingTitle}
-              </span>
+    <>
+      {/* 4. EDITORIAL NEWSPAPER HERO GRID SECTION */}
+      <section className="hero-news-section" id="home">
+        <div className="container">
+          <div className="hero-grid-trio">
+            {/* 4a. Left Col (45%): Dynamic Large Featured News Card */}
+            {featuredHero && (
+              <div className="hero-col-featured" id="featured-story-card" onClick={() => openNewsDetail(featuredHero.id)} style={{ cursor: 'pointer' }}>
+                <div className="featured-img-wrap">
+                  <img className="featured-img" id="featured-img" src={featuredHero.image_url || "images/lake.jpg"} alt="Featured News" referrerpolicy="no-referrer" />
+                  <span className="featured-category-badge" id="featured-category">
+                    {currentLang === 'en' ? featuredHero.category : getCategoryTamil(featuredHero.category)}
+                  </span>
+                </div>
+                <div className="featured-overlay-content">
+                  <div className="featured-meta-row">
+                    <span id="featured-date"><i className="far fa-calendar-alt"></i> {formatDate(featuredHero.date, currentLang)}</span>
+                  </div>
+                  <h2 className="featured-headline" id="featured-title">{featuredHero[`title_${currentLang}`]}</h2>
+                  <p className="featured-excerpt" id="featured-desc">
+                    {featuredHero[`content_${currentLang}`]?.substring(0, 160)}...
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* 4b. Middle Col (25%): 2 Stacked Image Cards */}
+            <div className="hero-col-stacked" id="hero-stacked-cards">
+              {stackedHero.map(item => (
+                <div className="stacked-card-mini" key={item.id} onClick={() => openNewsDetail(item.id)} style={{ cursor: 'pointer' }}>
+                  <div className="stacked-img-wrap">
+                    <img className="stacked-img" src={item.image_url} alt="Secondary news" referrerpolicy="no-referrer" />
+                  </div>
+                  <div className="stacked-overlay-content">
+                    <span className="stacked-category">{currentLang === 'en' ? item.category : getCategoryTamil(item.category)}</span>
+                    <h4 className="stacked-title">{item[`title_${currentLang}`]}</h4>
+                  </div>
+                </div>
+              ))}
             </div>
-            <button className="ticker-close-btn" id="close-breaking-banner-btn" title="Close Banner" onClick={handleCloseBreakingBanner}>
-              <i className="fas fa-times"></i>
-            </button>
+
+            {/* 4c. Right Col (30%): Dense list of 4 text-only trending news */}
+            <div className="hero-col-trending">
+              <div className="trending-header">
+                <h3>Trending Now</h3>
+                <i className="fas fa-fire"></i>
+              </div>
+              <div className="trending-list" id="hero-trending-list">
+                {trendingHero.map((item, idx) => (
+                  <div className="trending-text-card" key={item.id} onClick={() => openNewsDetail(item.id)} style={{ cursor: 'pointer' }}>
+                    <span className="trending-num-tag">#{idx + 1} {currentLang === 'en' ? item.category : getCategoryTamil(item.category)}</span>
+                    <h4 className="trending-headline">{item[`title_${currentLang}`]}</h4>
+                    <span className="trending-meta">{formatDate(item.date, currentLang)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
+      </section>
+
+      {/* 4B. DYNAMIC CATEGORY POSITION FEEDS */}
+      {activeCategory && (
+        <section className="dynamic-category-feeds-section section-padding" id="dynamic-category-feeds" style={{ backgroundColor: 'var(--bg-color)', padding: '3rem 0', borderTop: '1px solid var(--border-color)' }}>
+          <div className="container">
+            <div className="category-ribbon-premium" style={{ marginBottom: '1.5rem' }}>
+              <h3 id="category-feeds-section-title">Constituency Category Feeds</h3>
+              <div className="ribbon-actions">
+                <span className="ribbon-decor-tag">Home Page Layout Positions</span>
+              </div>
+            </div>
+            <div id="dynamic-category-feeds-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
+              {/* Category feeds list */}
+            </div>
+          </div>
+        </section>
       )}
 
-      {/* 2. Marquee Ticker */}
-      <div className="marquee-bar">
-        <div className="container marquee-flex-container">
-          <div className="marquee-label">
-            <i className="fas fa-bullhorn animate-pulse"></i> <span>{t.breaking_news}</span>
+      {/* 5. LATEST ARTICLES GRID */}
+      <section className="latest-articles-section section-padding" id="news">
+        <div className="container">
+          <div className="news-portal-wrapper">
+            {/* LEFT MAIN CONTENT AREA (72%) */}
+            <div className="news-main-column">
+              <div className="category-ribbon-premium">
+                <h3 data-i18n="nav_news">செய்திகள் & ஊடகங்கள்</h3>
+                <div className="ribbon-actions">
+                  <span className="ribbon-decor-tag">Constituency Feed</span>
+                </div>
+              </div>
+
+              {activeCategory && (
+                <div id="active-category-filter-info">
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(144, 2, 32, 0.1)', color: 'var(--primary)', padding: '0.35rem 0.75rem', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 'bold', marginBottom: '1.5rem', border: '1px solid var(--primary)' }}>
+                    <span>{currentLang === 'en' ? 'Category' : 'வகை'}: {currentLang === 'en' ? activeCategory : getCategoryTamil(activeCategory)}</span>
+                    <i className="fas fa-times-circle" style={{ cursor: 'pointer', marginLeft: 4 }} onClick={() => setActiveCategory(null)}></i>
+                  </div>
+                </div>
+              )}
+
+              {filteredNews.length === 0 ? (
+                <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <i className="far fa-newspaper" style={{ fontSize: '2.5rem', color: 'var(--primary)', marginBottom: '0.5rem', display: 'block', opacity: 0.5 }}></i>
+                  <p>{currentLang === 'en' ? 'No updates match your filter.' : 'தேடலுக்குரிய செய்திகள் எதுவும் கிடைக்கவில்லை.'}</p>
+                </div>
+              ) : (
+                <>
+                  <div className="editorial-top-block">
+                    {/* Left Large Featured Card */}
+                    {latestFeatured && (
+                      <div className="editorial-featured-card" id="editorial-featured" onClick={() => openNewsDetail(latestFeatured.id)} style={{ cursor: 'pointer' }}>
+                        <div className="editorial-featured-img-wrap">
+                          <img className="editorial-featured-img" src={latestFeatured.image_url} alt="Featured" referrerpolicy="no-referrer" />
+                        </div>
+                        <div className="editorial-featured-content">
+                          <span className="editorial-featured-meta">
+                            <i className="far fa-calendar-alt"></i> {formatDate(latestFeatured.date, currentLang)} • {currentLang === 'en' ? latestFeatured.category : getCategoryTamil(latestFeatured.category)}
+                          </span>
+                          <h4 className="editorial-featured-title">{latestFeatured[`title_${currentLang}`]}</h4>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Right Two Columns List */}
+                    <div className="editorial-list-columns">
+                      <div className="editorial-col" id="editorial-col-1">
+                        {latestList.filter((_, i) => i % 2 === 0).map(item => (
+                          <div className="editorial-list-item" key={item.id} onClick={() => openNewsDetail(item.id)}>
+                            <div className="editorial-thumb-wrap">
+                              <img className="editorial-thumb" src={item.image_url} alt="Thumb" referrerpolicy="no-referrer" />
+                            </div>
+                            <div className="editorial-list-content">
+                              <h4 className="editorial-list-title">{item[`title_${currentLang}`]}</h4>
+                              <span className="editorial-list-date">{formatDate(item.date, currentLang)}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="editorial-col" id="editorial-col-2">
+                        {latestList.filter((_, i) => i % 2 !== 0).map(item => (
+                          <div className="editorial-list-item" key={item.id} onClick={() => openNewsDetail(item.id)}>
+                            <div className="editorial-thumb-wrap">
+                              <img className="editorial-thumb" src={item.image_url} alt="Thumb" referrerpolicy="no-referrer" />
+                            </div>
+                            <div className="editorial-list-content">
+                              <h4 className="editorial-list-title">{item[`title_${currentLang}`]}</h4>
+                              <span className="editorial-list-date">{formatDate(item.date, currentLang)}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bottom Row: 3 Visual Overlay Cards side by side */}
+                  <div className="bottom-overlay-row" id="editorial-bottom-row">
+                    {latestBottom.map(item => (
+                      <div className="overlay-news-card" key={item.id} onClick={() => openNewsDetail(item.id)}>
+                        <img className="overlay-card-img" src={item.image_url} alt="News item" referrerpolicy="no-referrer" />
+                        <div className="overlay-card-mask">
+                          <span className="overlay-card-category">{currentLang === 'en' ? item.category : getCategoryTamil(item.category)}</span>
+                          <h4 className="overlay-card-title">{item[`title_${currentLang}`]}</h4>
+                          <span className="overlay-card-meta"><i className="far fa-calendar-alt"></i> {formatDate(item.date, currentLang)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* RIGHT SIDEBAR AREA (28% Width) */}
+            <div className="news-sidebar-column">
+              <div className="sidebar-widget follow-us-widget">
+                <h4 className="widget-title">FOLLOW US</h4>
+                <div className="follow-grid-premium">
+                  <a href="https://www.facebook.com/people/Arunraaj-TVK/61579221207463/#" target="_blank" rel="noreferrer" className="follow-box fb-box" id="follow-fb">
+                    <i className="fab fa-facebook-f"></i>
+                    <div className="follow-info"><span className="follow-count">13.1K</span><span className="follow-lbl">Followers</span></div>
+                  </a>
+                  <a href="https://x.com/arunraajkg" target="_blank" rel="noreferrer" className="follow-box tw-box" id="follow-tw">
+                    <i className="fab fa-twitter"></i>
+                    <div className="follow-info"><span className="follow-count">2.0K</span><span className="follow-lbl">Followers</span></div>
+                  </a>
+                  <a href="https://www.instagram.com/arunraajkg/?hl=en" target="_blank" rel="noreferrer" className="follow-box ig-box" id="follow-ig">
+                    <i className="fab fa-instagram"></i>
+                    <div className="follow-info"><span className="follow-count">17.5K</span><span className="follow-lbl">Followers</span></div>
+                  </a>
+                  <a href="https://www.youtube.com/results?search_query=arunraj+tvk" target="_blank" rel="noreferrer" className="follow-box yt-box" id="follow-yt">
+                    <i className="fab fa-youtube"></i>
+                    <div className="follow-info"><span className="follow-count">15</span><span className="follow-lbl">Followers</span></div>
+                  </a>
+                </div>
+              </div>
+
+              {/* Top Week Widget */}
+              <div className="sidebar-widget top-week-widget">
+                <h4 className="widget-title">TOP WEEK</h4>
+                <div className="recommended-list-columns">
+                  {news.slice(0, 3).map(item => (
+                    <div className="recommended-item" key={item.id} onClick={() => openNewsDetail(item.id)} style={{ cursor: 'pointer' }}>
+                      <div className="recommended-thumb-wrap">
+                        <img className="recommended-thumb" src={item.image_url} alt="Thumb" referrerpolicy="no-referrer" />
+                      </div>
+                      <div className="recommended-item-content">
+                        <h5 className="recommended-item-title">{item[`title_${currentLang}`]}</h5>
+                        <span className="recommended-item-date">{formatDate(item.date, currentLang)}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
-          <marquee className="marquee-scrolling-content" id="marquee-text-container" behavior="scroll" direction="left" scrollamount="5">
-            {siteConfig[`marquee_news_${currentLang}`]}
-          </marquee>
         </div>
-      </div>
+      </section>
 
-      {/* Dynamic Section Ordering Render */}
-      <div id="homepage-sections-container">
-        {sectionOrder.map((sectionId) => {
-          if (hiddenSections.includes(sectionId)) return null;
-
-          // HOME SECTION (Editorial news grid)
-          if (sectionId === 'home') {
-            return (
-              <section key="home" id="home" className="hero-editorial-section section-padding">
-                <div className="container hero-editorial-grid">
-                  
-                  {/* Column 1: Featured Main Card */}
-                  {featuredNews && (
-                    <div className="hero-col-featured" id="editorial-featured">
-                      <div className="editorial-featured-img-wrap">
-                        <img 
-                          className="editorial-featured-img" 
-                          src={featuredNews.image_url || '/images/welcome.jpg'} 
-                          alt="Featured news" 
-                          referrerPolicy="no-referrer"
-                        />
-                      </div>
-                      <div className="editorial-featured-content">
-                        <span className="editorial-featured-meta">
-                          <i className="far fa-calendar-alt"></i> {formatDateString(featuredNews.date)} • {currentLang === 'en' ? featuredNews.category : getCategoryTamil(featuredNews.category)}
-                        </span>
-                        <h4 className="editorial-featured-title">{featuredNews[`title_${currentLang}`]}</h4>
-                        <p className="editorial-featured-desc">{featuredNews[`content_${currentLang}`]}</p>
-                        <button className="editorial-read-more-btn" onClick={() => navigate(`/news/${featuredNews.id}`)}>
-                          {t.read_more} <i className="fas fa-arrow-right"></i>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Column 2: Recommended News */}
-                  <div className="hero-col-recommended" id="side-news-list">
-                    <div className="widget-header">
-                      <i className="fas fa-star widget-decor-icon"></i>
-                      <h4>{t.sidebar_title}</h4>
-                    </div>
-                    {latestUpdates.map(item => (
-                      <div 
-                        key={item.id} 
-                        className="recommended-item"
-                        onClick={() => navigate(`/news/${item.id}`)}
-                        style={{ cursor: 'pointer' }}
-                      >
-                        <img 
-                          src={item.image_url || '/images/welcome.jpg'} 
-                          alt="Thumbnail" 
-                          referrerPolicy="no-referrer"
-                        />
-                        <div className="recommended-content">
-                          <span className="recommended-category">
-                            {currentLang === 'en' ? item.category : getCategoryTamil(item.category)}
-                          </span>
-                          <h5>{item[`title_${currentLang}`]}</h5>
-                          <span className="recommended-date">{formatDateString(item.date)}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
+      {/* 6. COMMUNITY UPDATES (Welfare Activities & Constituency Work Grid) */}
+      <section className="community-updates-section section-padding" id="community" style={{ backgroundColor: 'var(--bg-card)' }}>
+        <div className="container">
+          <div className="news-portal-wrapper">
+            {/* LEFT MAIN CONTENT AREA */}
+            <div className="news-main-column">
+              <div className="category-ribbon-premium">
+                <h3 data-i18n="filter_welfare">நலத்திட்ட உதவிகள் & தொகுதி பணிகள்</h3>
+                <div className="ribbon-actions">
+                  <span className="ribbon-decor-tag">Community Action</span>
                 </div>
-              </section>
-            );
-          }
-
-          // DYNAMIC CATEGORY POSITION LAYOUT VIEWS
-          if (sectionId === 'dynamic-category-feeds') {
-            return (
-              <section key="dynamic-category-feeds" id="dynamic-category-feeds" className="dynamic-categories-section section-padding">
-                <div className="container">
-                  <div className="category-ribbon" style={{ marginBottom: '2rem' }}>
-                    <h3 id="category-feeds-section-title">
-                      {currentLang === 'en' ? 'Category Spotlights' : 'துறை வாரியான சிறப்புப் பதிவுகள்'}
-                    </h3>
-                  </div>
-                  
-                  <div className="dynamic-category-grid" id="dynamic-category-feeds-container">
-                    {activePositions.map((pos) => {
-                      const posNews = allNews.filter(n => n.category === pos.category).slice(0, 3);
-                      if (posNews.length === 0) return null;
-
-                      return (
-                        <div key={pos.id} className="category-column-block">
-                          <div className="column-title-bar">
-                            <h4>{currentLang === 'en' ? pos.category : getCategoryTamil(pos.category)}</h4>
-                            <span className="decor-dot"></span>
-                          </div>
-
-                          <div className="column-posts-wrapper">
-                            {posNews.map(item => (
-                              <div 
-                                key={item.id} 
-                                className="column-post-card"
-                                onClick={() => navigate(`/news/${item.id}`)}
-                                style={{ cursor: 'pointer' }}
-                              >
-                                <img src={item.image_url || '/images/welcome.jpg'} alt="Thumbnail" referrerpolicy="no-referrer" />
-                                <div className="col-post-info">
-                                  <h5>{item[`title_${currentLang}`]}</h5>
-                                  <span className="col-post-date">{formatDateString(item.date)}</span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ABOUT LEADER SECTION
-          if (sectionId === 'about') {
-            return (
-              <section key="about" id="about" className="about-leader-section section-padding" style={{ backgroundColor: 'var(--bg-card)' }}>
-                <div className="container about-grid">
-                  <div className="about-image-wrap">
-                    <img 
-                      id="profile-mla-img" 
-                      src={siteConfig.mla_image_url || '/images/arunraj.png'} 
-                      alt="MLA Portrait" 
-                      style={{ width: '100%', borderRadius: '12px', border: '3px solid var(--secondary)' }} 
-                    />
-                  </div>
-                  <div className="about-text-content">
-                    <span className="about-badge">{t.about_badge}</span>
-                    <h3 className="section-title" style={{ marginTop: '0.5rem', marginBottom: '1rem' }}>
-                      {t.profile_mla_name}
-                    </h3>
-                    <p className="mla-official-title" style={{ fontWeight: 700, color: 'var(--primary)', marginBottom: '1.5rem' }}>
-                      {t.profile_mla_title}
-                    </p>
-                    
-                    <div className="bio-description">
-                      <p style={{ marginBottom: '1rem' }}>{t.profile_mla_bio_1}</p>
-                      <p style={{ marginBottom: '2rem' }}>{t.profile_mla_bio_2}</p>
+              </div>
+              <div className="bottom-overlay-row" id="community-main-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
+                {communityGrid.map(item => (
+                  <div className="editorial-featured-card" key={item.id} onClick={() => openNewsDetail(item.id)} style={{ boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', cursor: 'pointer' }}>
+                    <div className="editorial-featured-img-wrap" style={{ height: 160 }}>
+                      <img className="editorial-featured-img" src={item.image_url} alt="Community" referrerpolicy="no-referrer" />
                     </div>
-
-                    <div className="highlights-quad-grid">
-                      <div className="highlight-item">
-                        <i className="fas fa-building highlight-icon"></i>
-                        <h5>{t.highlight_1_title}</h5>
-                        <p>{t.highlight_1_desc}</p>
-                      </div>
-                      <div className="highlight-item">
-                        <i className="fas fa-map-marked-alt highlight-icon"></i>
-                        <h5>{t.highlight_2_title}</h5>
-                        <p>{t.highlight_2_desc}</p>
-                      </div>
-                      <div className="highlight-item">
-                        <i className="fas fa-hands-helping highlight-icon"></i>
-                        <h5>{t.highlight_3_title}</h5>
-                        <p>{t.highlight_3_desc}</p>
-                      </div>
-                      <div className="highlight-item">
-                        <i className="fas fa-clipboard-list highlight-icon"></i>
-                        <h5>{t.highlight_4_title}</h5>
-                        <p>{t.highlight_4_desc}</p>
-                      </div>
+                    <div className="editorial-featured-content" style={{ padding: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.4rem', flexGrow: 1 }}>
+                      <h4 className="editorial-featured-title" style={{ fontSize: '0.9rem', fontWeight: 700, lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', marginBottom: 'auto' }}>
+                        {item[`title_${currentLang}`]}
+                      </h4>
+                      <span className="editorial-featured-meta" style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.4rem' }}>
+                        <i className="far fa-user"></i> Admin • <i className="far fa-calendar-alt"></i> {formatDate(item.date, currentLang)}
+                      </span>
                     </div>
                   </div>
-                </div>
-              </section>
-            );
-          }
+                ))}
+              </div>
+            </div>
 
-          // STATS COUNTERS PANEL
-          if (sectionId === 'data-highlights') {
-            return (
-              <section key="data-highlights" id="data-highlights" className="statistics-strip-section" style={{ background: 'var(--primary)', color: '#fff', padding: '3rem 0' }}>
-                <div className="container statistics-grid">
-                  <div className="stat-card">
-                    <h3 className="stat-number">{votesCount.toLocaleString()}</h3>
-                    <span className="stat-label">{t.stat_votes_label}</span>
+            {/* RIGHT SIDEBAR AREA */}
+            <div className="news-sidebar-column">
+              <div className="sidebar-widget tvk-leader-banner-widget" style={{ padding: 0, overflow: 'hidden', background: 'linear-gradient(135deg, #4a030b 0%, #1a0104 100%)', border: '1.5px solid var(--secondary)' }}>
+                <div className="tvk-banner-decor-line" style={{ height: 4, background: 'var(--secondary)' }}></div>
+                <div style={{ padding: '1.25rem', textAlign: 'center', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.85rem' }}>
+                  <img src="images/tvklogo.png" alt="TVK Party Logo" style={{ width: 75, height: 75, objectFit: 'contain', filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))' }} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                    <h4 style={{ fontFamily: 'var(--font-title)', fontSize: '1.05rem', fontWeight: 800, color: 'var(--secondary)', letterSpacing: '0.5px', margin: 0 }}>தமிழக வெற்றி கழகம்</h4>
+                    <span style={{ fontSize: '0.7rem', color: '#ddd', fontWeight: 700, textTransform: 'uppercase' }}>Tamilaga Vettri Kazhagam</span>
                   </div>
-                  <div className="stat-card">
-                    <h3 className="stat-number">+{marginCount.toLocaleString()}</h3>
-                    <span className="stat-label">{t.stat_margin_label}</span>
-                  </div>
-                  <div className="stat-card">
-                    <h3 className="stat-number">{projectsCount}</h3>
-                    <span className="stat-label">{t.stat_projects_label}</span>
-                  </div>
-                  <div className="stat-card">
-                    <h3 className="stat-number">{grievanceCount.toLocaleString()}+</h3>
-                    <span className="stat-label">{t.stat_grievance_label}</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // NEWS HUB GRID
-          if (sectionId === 'news') {
-            return (
-              <section key="news" id="news" className="news-hub-section section-padding">
-                <div className="container">
-                  <div className="section-header-flex">
-                    <h3 className="section-title">{t.nav_news}</h3>
-                    
-                    {/* Category tabs */}
-                    <div className="category-filter-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                      <button className={`filter-tab ${activeTab === 'All' ? 'active' : ''}`} onClick={() => setActiveTab('All')}>{t.filter_all}</button>
-                      {newsCategories.map(cat => (
-                        <button 
-                          key={cat}
-                          className={`filter-tab ${activeTab === cat ? 'active' : ''}`} 
-                          onClick={() => setActiveTab(cat)}
-                        >
-                          {currentLang === 'en' ? cat : getCategoryTamil(cat)}
-                        </button>
-                      ))}
+                  <div style={{ borderTop: '1px dashed rgba(255,255,255,0.2)', width: '100%', margin: '0.25rem 0' }}></div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textAlign: 'left', width: '100%', background: 'rgba(255,255,255,0.05)', padding: '0.65rem', borderRadius: 6 }}>
+                    <img src="images/arunraj.png" alt="Dr. K. G. Arunraj" style={{ width: 45, height: 45, objectFit: 'cover', borderRadius: '50%', border: '1.5px solid var(--secondary)' }} />
+                    <div>
+                      <h5 style={{ margin: 0, fontSize: '0.85rem', fontWeight: 800, color: '#fff' }}>டாக்டர் கே. ஜி. அருண்ராஜ்</h5>
+                      <span style={{ fontSize: '0.65rem', color: 'var(--secondary)', fontWeight: 600 }}>திருச்செங்கோடு சட்டமன்ற உறுப்பினர்</span>
                     </div>
                   </div>
-
-                  {searchQuery && (
-                    <div style={{ marginBottom: '1.5rem', fontWeight: 600, color: 'var(--primary)' }}>
-                      {currentLang === 'en' ? `Showing results for "${searchQuery}"` : `"${searchQuery}" க்கான தேடல் முடிவுகள்`}
-                    </div>
-                  )}
-
-                  {filteredNews.length === 0 ? (
-                    <div style={{ padding: '3rem 0', textAlign: 'center', color: 'var(--text-muted)' }}>
-                      <i className="far fa-newspaper" style={{ fontSize: '3rem', color: 'var(--primary)', marginBottom: '1rem', display: 'block', opacity: 0.5 }}></i>
-                      <p>{currentLang === 'en' ? 'No updates match your selection.' : 'தேடலுக்குரிய செய்திகள் எதுவும் கிடைக்கவில்லை.'}</p>
-                    </div>
-                  ) : (
-                    <div className="news-grid-container" id="news-grid">
-                      {filteredNews.slice(0, 6).map(item => (
-                        <article 
-                          key={item.id} 
-                          className="news-card"
-                          onClick={() => navigate(`/news/${item.id}`)}
-                          style={{ cursor: 'pointer' }}
-                        >
-                          <div className="news-card-img">
-                            <img src={item.image_url || '/images/welcome.jpg'} alt="News" referrerpolicy="no-referrer" />
-                          </div>
-                          <div className="news-card-body">
-                            <span className="news-card-badge">
-                              {currentLang === 'en' ? item.category : getCategoryTamil(item.category)}
-                            </span>
-                            <span className="news-card-date"><i className="far fa-calendar-alt"></i> {formatDateString(item.date)}</span>
-                            <h4 className="news-card-title">{item[`title_${currentLang}`]}</h4>
-                            <p className="news-card-text">{item[`content_${currentLang}`]}</p>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  )}
+                  <p style={{ fontSize: '0.75rem', fontStyle: 'italic', color: '#eee', margin: 0, lineHeight: 1.35, fontWeight: 500 }}>
+                    "மக்களுக்காக நாம், மக்கள் பணியில் தவெக! நேர்மையான மற்றும் தூய்மையான நிர்வாகமே நமது லட்சியம்!"
+                  </p>
                 </div>
-              </section>
-            );
-          }
+              </div>
 
-          // PROJECTS SECTION
-          if (sectionId === 'projects') {
-            return (
-              <section key="projects" id="projects" className="projects-section section-padding" style={{ backgroundColor: 'var(--bg-card)' }}>
-                <div className="container">
-                  <div className="section-header-centered">
-                    <h3 className="section-title">{t.projects_title}</h3>
-                    <p className="section-subtitle-text">{t.projects_subtitle}</p>
-                  </div>
-
-                  <div className="projects-grid-timeline" id="projects-grid">
-                    {allProjects.map(proj => (
-                      <div key={proj.id} className="project-detail-card">
-                        <div className="project-detail-header">
-                          <span className={`project-status-badge status-${proj.status}`}>
-                            {proj.status === 'completed' ? t.proj_status_completed : proj.status === 'ongoing' ? t.proj_status_ongoing : t.proj_status_planned}
-                          </span>
-                          <h4>{proj[`title_${currentLang}`]}</h4>
-                        </div>
-                        <div className="project-detail-body">
-                          <p className="project-desc-text">{proj[`description_${currentLang}`]}</p>
-                          <div className="project-specs-grid">
-                            <div className="spec-item">
-                              <span className="spec-label">{t.proj_location}:</span>
-                              <span className="spec-value">{proj[`location_${currentLang}`]}</span>
-                            </div>
-                            <div className="spec-item">
-                              <span className="spec-label">{t.proj_impact}:</span>
-                              <span className="spec-value">{proj[`impact_${currentLang}`]}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // GALLERY SECTION
-          if (sectionId === 'gallery') {
-            return (
-              <section key="gallery" id="gallery" className="gallery-section section-padding">
-                <div className="container">
-                  <h3 className="section-title">{t.gallery_title}</h3>
-                  <div className="gallery-grid" id="gallery-grid">
-                    {allGallery.map(item => (
-                      <div key={item.id} className="gallery-card">
-                        <img className="gallery-img" src={item.image_url} alt="Gallery" />
-                        <div className="gallery-overlay">
-                          <p className="gallery-caption">{item[`caption_${currentLang}`]}</p>
-                          <span className="gallery-date"><i className="far fa-calendar-alt"></i> {formatDateString(item.date)}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // VIDEOS SECTION
-          if (sectionId === 'videos') {
-            return (
-              <section key="videos" id="videos" className="video-section section-padding" style={{ backgroundColor: 'var(--bg-card)' }}>
-                <div className="container">
-                  <h3 className="section-title">{t.videos_title}</h3>
-                  <div className="video-main-layout">
-                    {allVideos.map(video => (
-                      <div key={video.id} className="video-card-item">
-                        <div className="video-thumbnail-wrap" onClick={() => setActiveVideoUrl(video.video_url)}>
-                          <img className="video-thumbnail" src={video.thumbnail_url || '/images/welcome.jpg'} alt="Video thumbnail" />
-                          <div className="play-button-overlay">
-                            <i className="fas fa-play"></i>
-                          </div>
-                        </div>
-                        <div className="video-card-info">
-                          <h4>{video[`title_${currentLang}`]}</h4>
-                          <span className="video-pub-date"><i className="far fa-calendar-alt"></i> {formatDateString(video.date)}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Video modal player overlay */}
-                {activeVideoUrl && (
-                  <div className="video-modal-overlay" style={{ display: 'flex' }} onClick={() => setActiveVideoUrl('')}>
-                    <div className="video-modal-container" onClick={(e) => e.stopPropagation()}>
-                      <button className="video-modal-close" onClick={() => setActiveVideoUrl('')}>
-                        <i className="fas fa-times"></i>
-                      </button>
-                      <div className="video-modal-iframe-wrap">
-                        <iframe 
-                          src={activeVideoUrl} 
-                          title="YouTube video player" 
-                          frameBorder="0" 
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                          allowFullScreen
-                        ></iframe>
-                      </div>
+              {/* Top Week */}
+              <div className="sidebar-widget top-week-widget">
+                <h4 className="widget-title">TOP WEEK</h4>
+                {communitySidebarHero && (
+                  <div className="recommended-hero" onClick={() => openNewsDetail(communitySidebarHero.id)} style={{ cursor: 'pointer' }}>
+                    <img src={communitySidebarHero.image_url} alt="Top Week Hero" referrerpolicy="no-referrer" />
+                    <div className="recommended-hero-overlay">
+                      <span className="overlay-card-category" style={{ marginBottom: '0.35rem', fontSize: '0.6rem' }}>
+                        {currentLang === 'en' ? communitySidebarHero.category : getCategoryTamil(communitySidebarHero.category)}
+                      </span>
+                      <h5 className="recommended-hero-title">{communitySidebarHero[`title_${currentLang}`]}</h5>
                     </div>
                   </div>
                 )}
-              </section>
-            );
-          }
-
-          // GRIEVANCE SECTION
-          if (sectionId === 'grievance') {
-            return (
-              <section key="grievance" id="grievance" className="grievance-form-section section-padding">
-                <div className="container grievance-grid">
-                  <div className="grievance-info-block">
-                    <span className="badge-decor">{currentLang === 'en' ? 'Direct Citizens Desk' : 'நேரடி மக்கள் தொடர்பு'}</span>
-                    <h3>{t.grievance_title}</h3>
-                    <p className="grievance-subtitle">{t.grievance_subtitle}</p>
-                    <p className="grievance-details-intro">{t.grievance_intro}</p>
-
-                    <div className="grievance-steps">
-                      <div className="step-card">
-                        <div className="step-num">01</div>
-                        <h5>{t.griev_step_1}</h5>
+                <div className="recommended-list" id="community-sidebar-list">
+                  {communitySidebarList.map(item => (
+                    <div className="recommended-item" key={item.id} onClick={() => openNewsDetail(item.id)} style={{ cursor: 'pointer' }}>
+                      <div className="recommended-thumb-wrap">
+                        <img className="recommended-thumb" src={item.image_url} alt="Thumbnail" referrerpolicy="no-referrer" />
                       </div>
-                      <div className="step-card">
-                        <div className="step-num">02</div>
-                        <h5>{t.griev_step_2}</h5>
-                      </div>
-                      <div className="step-card">
-                        <div className="step-num">03</div>
-                        <h5>{t.griev_step_3}</h5>
+                      <div className="recommended-item-content">
+                        <h5 className="recommended-item-title">{item[`title_${currentLang}`]}</h5>
+                        <span className="recommended-item-date">{formatDate(item.date, currentLang)}</span>
                       </div>
                     </div>
-                  </div>
-
-                  <div className="grievance-form-block">
-                    <form id="grievance-form" onSubmit={handleGrievanceSubmit}>
-                      <div className="form-row-2">
-                        <div className="form-group">
-                          <label className="form-label">{t.form_name} *</label>
-                          <input 
-                            type="text" 
-                            className="form-input" 
-                            required 
-                            value={grievanceName}
-                            onChange={(e) => setGrievanceName(e.target.value)}
-                          />
-                        </div>
-                        <div className="form-group">
-                          <label className="form-label">{t.form_phone} *</label>
-                          <input 
-                            type="tel" 
-                            className="form-input" 
-                            required 
-                            value={grievancePhone}
-                            onChange={(e) => setGrievancePhone(e.target.value)}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="form-row-3">
-                        <div className="form-group">
-                          <label className="form-label">{t.form_email}</label>
-                          <input 
-                            type="email" 
-                            className="form-input" 
-                            value={grievanceEmail}
-                            onChange={(e) => setGrievanceEmail(e.target.value)}
-                          />
-                        </div>
-                        <div className="form-group">
-                          <label className="form-label">{t.form_ward} *</label>
-                          <select 
-                            className="form-input" 
-                            value={grievanceWard} 
-                            onChange={(e) => setGrievanceWard(e.target.value)}
-                          >
-                            <option value="Ward 1">Ward 1</option>
-                            <option value="Ward 2">Ward 2</option>
-                            <option value="Ward 3">Ward 3</option>
-                            <option value="Ward 4">Ward 4</option>
-                            <option value="Ward 5">Ward 5</option>
-                          </select>
-                        </div>
-                        <div className="form-group">
-                          <label className="form-label">{t.form_type} *</label>
-                          <select 
-                            className="form-input" 
-                            value={grievanceType} 
-                            onChange={(e) => setGrievanceType(e.target.value)}
-                          >
-                            <option value="Drinking Water">Drinking Water</option>
-                            <option value="Street Lights">Street Lights</option>
-                            <option value="Drainage/Sewage">Drainage/Sewage</option>
-                            <option value="Road Repairs">Road Repairs</option>
-                            <option value="Handloom weaving support">Handloom weaving support</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div className="form-group">
-                        <label className="form-label">{t.form_desc} *</label>
-                        <textarea 
-                          className="form-textarea" 
-                          rows="4" 
-                          required 
-                          placeholder={t.form_desc_placeholder}
-                          value={grievanceDetails}
-                          onChange={(e) => setGrievanceDetails(e.target.value)}
-                        ></textarea>
-                      </div>
-
-                      <button type="submit" className="form-submit-btn" disabled={submittingGrievance}>
-                        {submittingGrievance ? t.form_submitting : t.form_submit}
-                      </button>
-
-                      {grievanceStatus.msg && (
-                        <div 
-                          className={`form-alert ${grievanceStatus.type}`} 
-                          style={{
-                            marginTop: '1.5rem',
-                            padding: '1rem',
-                            borderRadius: '6px',
-                            fontWeight: 600,
-                            backgroundColor: grievanceStatus.type === 'success' ? '#ebfbee' : '#fdf2f4',
-                            color: grievanceStatus.type === 'success' ? '#27ae60' : '#7a0c1a',
-                            border: `1px solid ${grievanceStatus.type === 'success' ? '#27ae60' : '#7a0c1a'}`
-                          }}
-                        >
-                          <i className={`fas ${grievanceStatus.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}`}></i> {grievanceStatus.msg}
-                        </div>
-                      )}
-                    </form>
-                  </div>
+                  ))}
                 </div>
-              </section>
-            );
-          }
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-          // CONTACT US & MAP EMBED SECTION
-          if (sectionId === 'contact') {
-            return (
-              <section key="contact" id="contact" className="contact-office-section section-padding" style={{ backgroundColor: 'var(--bg-card)' }}>
-                <div className="container contact-office-grid">
-                  <div className="map-embed-block">
-                    <iframe 
-                      title="MLA Constituency Legislative Office Location Map" 
-                      src={siteConfig.contact_map_src || `https://maps.google.com/maps?q=${siteConfig.contact_latitude || '11.3791'},${siteConfig.contact_longitude || '77.8967'}&hl=en&z=14&output=embed`}
-                      width="100%" 
-                      height="380" 
-                      style={{ border: 0, borderRadius: '8px' }} 
-                      allowFullScreen="" 
-                      loading="lazy"
-                    ></iframe>
-                  </div>
-                  
-                  <div className="office-address-block">
-                    <span className="badge-decor">{currentLang === 'en' ? 'Central Legislative Office' : 'தலைமை தொகுதி அலுவலகம்'}</span>
-                    <h3>{t.footer_contact_title}</h3>
-                    <p className="office-full-address" style={{ fontSize: '1.1rem', margin: '1.5rem 0', lineHeight: 1.6 }}>
-                      {siteConfig[`office_address_${currentLang}`]}
-                    </p>
-                    
-                    <div className="office-comms-list">
-                      <div className="comm-card">
-                        <i className="fas fa-phone-alt comm-icon"></i>
-                        <div className="comm-info">
-                          <h5>{currentLang === 'en' ? 'Telephone Desk' : 'தொலைபேசி எண்'}</h5>
-                          <p><a href={`tel:${siteConfig.phone}`}>{siteConfig.phone}</a></p>
-                          {siteConfig.contact_phone_two && (
-                            <p><a href={`tel:${siteConfig.contact_phone_two}`}>{siteConfig.contact_phone_two}</a></p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="comm-card">
-                        <i className="fas fa-envelope comm-icon"></i>
-                        <div className="comm-info">
-                          <h5>{currentLang === 'en' ? 'Official Email ID' : 'மின்னஞ்சல் முகவரி'}</h5>
-                          <p><a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></p>
-                        </div>
-                      </div>
+      {/* 7. GOVERNMENT & WELFARE INITIATIVES */}
+      <section className="initiatives-section section-padding" id="initiatives">
+        <div className="container">
+          <div className="category-ribbon">
+            <h3>அரசு திட்டங்கள் & முன்னெடுப்புகள்</h3>
+            <span className="ribbon-decor">Constituency Welfare</span>
+          </div>
+          <div className="initiatives-showcase-split">
+            <a href="https://thefederal.com/elections-2026/people-want-change-money-alone-will-not-decide-outcomes-tvk-arunraj-239905" target="_blank" rel="noreferrer" className="initiative-showcase-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block', cursor: 'pointer' }}>
+              <div className="init-image-wrap">
+                <img src="images/interview.png" alt="Arunraj TVK Interview" referrerpolicy="no-referrer" />
+                <span className="init-status-pill" style={{ backgroundColor: 'var(--primary)' }}>Exclusive Interview</span>
+              </div>
+              <div className="init-body">
+                <h4>'People want change, money alone will not decide outcomes': TVK's Arunraj | Interview</h4>
+                <p>As political equations shift in Tamil Nadu, the emergence of TVK is being positioned as a direct challenge to the establishment. Read the full interview...</p>
+                <div className="init-stats" style={{ marginTop: '1.5rem', borderTop: 'none', paddingTop: 0 }}>
+                  <span style={{ color: 'var(--primary)', fontWeight: 'bold', fontSize: '0.9rem' }}>Read Full Article on The Federal <i className="fas fa-external-link-alt" style={{ marginLeft: '0.3rem' }}></i></span>
+                </div>
+              </div>
+            </a>
+            <div className="initiatives-related-list">
+              <div className="init-row-item">
+                <div className="init-icon-wrap"><i className="fas fa-hand-holding-medical"></i></div>
+                <div className="init-text-wrap">
+                  <h5>இலவச மருத்துவ ஆலோசனை மற்றும் பரிசோதனை முகாம்கள்</h5>
+                  <p>திருச்செங்கோடு தொகுதி தவெக சார்பில் வார்டு வாரியாக மாபெரும் இலவச பன்னோக்கு மருத்துவ முகாம்கள் தொடர்ந்து நடத்தப்படுகின்றன.</p>
+                </div>
+              </div>
+              <div className="init-row-item">
+                <div className="init-icon-wrap"><i className="fas fa-tint"></i></div>
+                <div className="init-text-wrap">
+                  <h5>நீர்நிலை பாதுகாப்பு & ஏரிகள் தூர்வாரும் பணிகள்</h5>
+                  <p>திருச்செங்கோட்டின் முக்கிய நீர்நிலைகளான கைலாசம்பாளையம், எலாச்சிபாளையம் ஓடைகள் தூர்வாரப்பட்டு கரைகள் பலப்படுத்தப்பட்டுள்ளன.</p>
+                </div>
+              </div>
+              <div className="init-row-item">
+                <div className="init-icon-wrap"><i className="fas fa-tree"></i></div>
+                <div className="init-text-wrap">
+                  <h5>பசுமை திருச்செங்கோடு மரக்கன்றுகள் நடும் இயக்கம்</h5>
+                  <p>சுற்றுச்சூழலை பாதுகாக்க திருச்செங்கோடு குடியிருப்பு பகுதிகளில் 10,000-க்கும் மேற்பட்ட மரக்கன்றுகள் நடும் இயக்கம்.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. VIDEO CENTER */}
+      <section className="video-center-section section-padding" id="videos" style={{ backgroundColor: '#0d0103', color: '#fff' }}>
+        <div className="container">
+          <div className="category-ribbon" style={{ backgroundColor: '#1a0307', borderLeftColor: 'var(--secondary)' }}>
+            <h3 style={{ color: '#fff' }}>தவெக காணொளிகள் & பேட்டிகள்</h3>
+            <span className="ribbon-decor" style={{ color: 'var(--secondary)' }}>Video Streaming Center</span>
+          </div>
+          <div className="video-center-layout">
+            <div className="main-video-showcase">
+              <div className="iframe-container" id="video-container-wrapper">
+                {activeVideo ? (
+                  <iframe id="video-player-frame" src={`https://www.youtube.com/embed/${getYouTubeId(activeVideo.video_url)}`} allowfullscreen title={activeVideo[`title_${currentLang}`] || activeVideo.title_ta}></iframe>
+                ) : (
+                  <iframe id="video-player-frame" src="https://www.youtube.com/embed/s4a47eu-SIE" allowfullscreen title="Fallback player"></iframe>
+                )}
+              </div>
+              <h4 id="video-playing-title" style={{ marginTop: '1rem', color: '#fff', fontFamily: 'var(--font-title)', fontSize: '1.25rem' }}>
+                {activeVideo ? activeVideo[`title_${currentLang}`] : "Dr. K. G. Arunraj | Latest Interview"}
+              </h4>
+            </div>
+            <div className="video-playlist-sidebar">
+              <div className="playlist-header">
+                <h4><i className="fas fa-list-ul"></i> More Videos</h4>
+              </div>
+              <div className="playlist-items" id="video-list-sidebar">
+                {videos.map(item => (
+                  <div className={`video-item-row${activeVideo?.id === item.id ? ' active' : ''}`} key={item.id} onClick={() => setActiveVideo(item)} style={{ cursor: 'pointer' }}>
+                    <div className="video-item-thumb-wrap">
+                      <img className="video-item-thumb" src={item.thumbnail_url || `https://img.youtube.com/vi/${getYouTubeId(item.video_url)}/0.jpg`} alt="Video Thumbnail" referrerpolicy="no-referrer" />
+                    </div>
+                    <div className="video-item-info">
+                      <h5 className="video-item-title">{item[`title_${currentLang}`]}</h5>
+                      <span className="video-item-duration">{formatDate(item.date, currentLang)}</span>
                     </div>
                   </div>
-                </div>
-              </section>
-            );
-          }
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-          return null;
-        })}
-      </div>
-    </div>
+      {/* 12. CITIZEN VOICES */}
+      <section className="citizen-voices-section section-padding" id="voices" style={{ backgroundColor: 'var(--bg-card)' }}>
+        <div className="container">
+          <div className="category-ribbon">
+            <h3>மக்கள் குரல் & சான்றுகள்</h3>
+            <span className="ribbon-decor">Citizen Testimonials</span>
+          </div>
+          <div className="voices-slider-container">
+            <div className="voices-grid">
+              <div className="voice-card">
+                <div className="voice-rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i></div>
+                <p className="voice-text">"குடிநீர் பிரச்சனைகாக நான் மனு அளித்த 10 நாட்களில் எங்கள் தெருவிற்கு புதிய குடிநீர் இணைப்பு வழங்கப்பட்டு குடிநீர் தட்டுப்பாடு முழுமையாக தீர்க்கப்பட்டது. எம்.எல்.ஏ அலுவலகத்திற்கு எனது மனமார்ந்த நன்றி!"</p>
+                <div className="voice-author">
+                  <div className="author-info">
+                    <h5>இரா. சுப்பிரமணியன்</h5>
+                    <span>முடிச்சூர் குடியிருப்பு சங்கம்</span>
+                  </div>
+                </div>
+              </div>
+              <div className="voice-card">
+                <div className="voice-rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i></div>
+                <p className="voice-text">"திருச்செங்கோட்டில் அமைக்கப்பட்டுள்ள தவெக இலவச அரசுத் தேர்வு பயிலகம் ஏழை மாணவர்களுக்கு ஒரு வரப்பிரசாதம். இங்கு சிறந்த புத்தகங்களும் பயிற்சியும் இலவசமாக வழங்கப்படுகிறது."</p>
+                <div className="voice-author">
+                  <div className="author-info">
+                    <h5>அ. கவிதா</h5>
+                    <span>TNPSC தேர்வர், திருச்செங்கோடு</span>
+                  </div>
+                </div>
+              </div>
+              <div className="voice-card">
+                <div className="voice-rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i></div>
+                <p className="voice-text">"மழைக்காலங்களில் எங்கள் பகுதியில் வெள்ளநீர் தேங்குவது வழக்கம். இந்த ஆண்டு பருவமழைக்கு முன்னதாகவே வடிகால் தூர்வாரப்பட்டதால் வெள்ள அபாயம் முற்றிலும் தவிர்க்கப்பட்டது."</p>
+                <div className="voice-author">
+                  <div className="author-info">
+                    <h5>கே. ரமேஷ்</h5>
+                    <span>கைலாசம்பாளையம் குடியிருப்பாளர்</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 13. DATA HIGHLIGHTS DASHBOARD PANEL */}
+      <section className="stats-banner section-padding" id="data-highlights">
+        <div className="container">
+          <div className="text-center" style={{ marginBottom: '1.5rem' }}>
+            <h2 style={{ fontFamily: 'var(--font-title)', fontSize: '2.25rem', fontWeight: 800, color: 'var(--primary)', marginBottom: '0.5rem' }}>தொகுதி வளர்ச்சிப் புள்ளிவிபரங்கள்</h2>
+            <p style={{ color: 'rgba(255,255,255,0.7)', fontWeight: 500 }}>திருச்செங்கோடு சட்டமன்ற தொகுதியில் தவெக மக்களின் சாதனைகள் மற்றும் சேவைகளின் புள்ளி விபரங்கள்.</p>
+          </div>
+          <div className="stats-grid">
+            <div className="stat-item">
+              <div className="stat-icon"><i className="fas fa-users"></i></div>
+              <div className="stat-number" id="stat-votes">50,000+</div>
+              <div className="stat-label">உறுப்பினர் சேர்க்கை</div>
+            </div>
+            <div className="stat-item">
+              <div className="stat-icon"><i className="fas fa-tasks"></i></div>
+              <div className="stat-number" id="stat-projects">12+</div>
+              <div className="stat-label">தொகுதி வளர்ச்சி திட்டங்கள்</div>
+            </div>
+            <div className="stat-item">
+              <div className="stat-icon"><i className="fas fa-hand-holding-heart"></i></div>
+              <div className="stat-number" id="stat-grievance">1,200+</div>
+              <div className="stat-label">தீர்க்கப்பட்ட மனுக்கள்</div>
+            </div>
+            <div className="stat-item">
+              <div className="stat-icon"><i className="fas fa-hospital-user"></i></div>
+              <div className="stat-number" id="stat-margin">10,000+</div>
+              <div className="stat-label">மருத்துவ முகாம் பயனாளிகள்</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 14. BIOGRAPHY AND ABOUT MINISTER */}
+      <section className="mla-profile-section section-padding" id="about" style={{ borderBottom: '1px solid var(--border-color)' }}>
+        <div className="container profile-layout">
+          <div className="profile-media">
+            <div className="profile-img-backdrop"></div>
+            <div className="profile-img-frame">
+              <img className="profile-image" id="profile-mla-img" src="images/arunraj.png" alt="Dr. K. G. Arunraj Profile" referrerpolicy="no-referrer" />
+            </div>
+          </div>
+          <div className="profile-content">
+            <h3 data-i18n="about_badge">மாண்புமிகு அமைச்சர் & திருச்செங்கோடு சட்டமன்ற உறுப்பினர்</h3>
+            <h2 data-i18n="profile_mla_name">டாக்டர் கே. ஜி. அருண்ராஜ்</h2>
+            <div className="profile-subtitle" data-i18n="profile_mla_title">
+              வணிகவரி மற்றும் பதிவுத் துறை அமைச்சர் & திருச்செங்கோடு சட்டமன்ற உறுப்பினர்
+            </div>
+            <div className="profile-bio">
+              <p data-i18n="profile_mla_bio_1">டாக்டர் கே. ஜி. அருண்ராஜ் (Ex-IRS, MBBS) அவர்கள் மாண்புமிகு தமிழக அரசின் வணிகவரி மற்றும் பதிவுத் துறை அமைச்சராகவும், திருச்செங்கோடு சட்டமன்ற தொகுதி உறுப்பினராகவும் (MLA) மக்கள் பணியாற்றி வருகிறார். சிவில் சர்வீசஸ் மற்றும் அரசுத்துறையில் 15 ஆண்டுகள் பணியாற்றிய நிர்வாக அனுபவத்தின் அடிப்படையில், வணிகவரி மற்றும் பத்திரப்பதிவுத்துறையை நவீனப்படுத்தி, தொகுதி வளர்ச்சிப் பணிகளை முன்னெடுத்து வருகிறார்.</p>
+              <p data-i18n="profile_mla_bio_2">அரசு மருத்துவமனைகளில் பன்னோக்கு சிறப்பு சிகிச்சை பிரிவுகளை மேம்படுத்தல், கூட்டுறவு கைத்தறி நெசவாளர் குடும்பங்களுக்கு சூரிய சக்தி நவீன கருவிகள் வழங்குதல், நாமக்கல் மாவட்ட இளைஞர்களுக்கான இலவச சிவில் சர்வீசஸ் அகாடமி அமைத்தல் மற்றும் பத்திரப்பதிவை இடைத்தரகர்கள் இன்றி எளிமையாக்குதல் ஆகியவற்றில் தீவிர கவனம் செலுத்தி வருகிறார்.</p>
+            </div>
+            <div className="key-highlights-grid">
+              <div className="highlight-card">
+                <div className="highlight-icon"><i className="fas fa-landmark"></i></div>
+                <div className="highlight-text">
+                  <h5 data-i18n="highlight_1_title">வணிகவரி & பத்திரப்பதிவு</h5>
+                  <p data-i18n="highlight_1_desc">டிஜிட்டல் e-வரி தாக்கல் மற்றும் பத்திரப்பதிவு சீர்திருத்தங்கள்.</p>
+                </div>
+              </div>
+              <div className="highlight-card">
+                <div className="highlight-icon"><i className="fas fa-hands-helping"></i></div>
+                <div className="highlight-text">
+                  <h5 data-i18n="highlight_2_title">திருச்செங்கோடு எம்.எல்.ஏ</h5>
+                  <p data-i18n="highlight_2_desc">திருச்செங்கோடு தொகுதி மக்களின் தேவைகளுக்கு முன்னுரிமை அளித்து மக்கள் பணியாற்றுதல்.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 15. CITIZEN PETITION / GRIEVANCE PORTAL */}
+      <section className="grievance-section section-padding" id="grievance" style={{ backgroundColor: 'var(--bg-card)' }}>
+        <div className="container grievance-layout">
+          <div className="grievance-intro">
+            <h2>{t.grievance_title}</h2>
+            <p>{t.grievance_subtitle}</p>
+            <div className="grievance-benefits">
+              <div className="benefit-item">
+                <span className="benefit-bullet">1</span>
+                <span className="benefit-text">{t.griev_step_1}</span>
+              </div>
+              <div className="benefit-item">
+                <span className="benefit-bullet">2</span>
+                <span className="benefit-text">{t.griev_step_2}</span>
+              </div>
+              <div className="benefit-item">
+                <span className="benefit-bullet">3</span>
+                <span className="benefit-text">{t.griev_step_3}</span>
+              </div>
+            </div>
+          </div>
+          <div className="grievance-form-card">
+            {grievanceStatus?.success ? (
+              <div style={{ textAlign: 'center', padding: '2rem 0' }}>
+                <i className="fas fa-check-circle" style={{ fontSize: '3rem', color: '#27ae60', marginBottom: '1rem', display: 'block' }}></i>
+                <h3 style={{ color: '#27ae60', marginBottom: '0.5rem' }}>Grievance Submitted Successfully!</h3>
+                <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>Tracking ID: <strong>{grievanceStatus.trackingId}</strong></p>
+                <button className="btn-submit" onClick={() => setGrievanceStatus(null)}>Submit Another</button>
+              </div>
+            ) : (
+              <form id="grievance-form" onSubmit={handleGrievanceSubmit}>
+                {grievanceStatus?.error && <div className="custom-alert" style={{ background: '#fef2f2', border: '1px solid #fca5a5', color: '#dc2626', padding: '0.75rem 1rem', borderRadius: 6, marginBottom: '1rem' }}>{grievanceStatus.error}</div>}
+                <div className="form-group">
+                  <label className="form-label">{t.form_name}</label>
+                  <input type="text" className="form-input" required placeholder={t.form_name} value={grievanceForm.name} onChange={e => setGrievanceForm({ ...grievanceForm, name: e.target.value })} />
+                </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">{t.form_phone}</label>
+                    <input type="tel" className="form-input" required placeholder={t.form_phone} value={grievanceForm.phone} onChange={e => setGrievanceForm({ ...grievanceForm, phone: e.target.value })} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">{t.form_email}</label>
+                    <input type="email" className="form-input" placeholder={t.form_email} value={grievanceForm.email} onChange={e => setGrievanceForm({ ...grievanceForm, email: e.target.value })} />
+                  </div>
+                </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">{t.form_ward}</label>
+                    <select className="form-input" required value={grievanceForm.ward} onChange={e => setGrievanceForm({ ...grievanceForm, ward: e.target.value })}>
+                      <option value="" disabled>{currentLang === 'en' ? 'Select Ward' : 'வார்டை தேர்வு செய்க'}</option>
+                      <option value="Ward 12 (Tiruchengodu Town)">வார்டு 12 (திருச்செங்கோடு நகரம்)</option>
+                      <option value="Ward 14 (Kailasampalayam)">வார்டு 14 (கைலாசம்பாளையம்)</option>
+                      <option value="Ward 18 (Mallasamudram)">வார்டு 18 (மல்லசமுத்திரம்)</option>
+                      <option value="Ward 20 (Elachipalayam)">வார்டு 20 (எலாச்சிபாளையம்)</option>
+                      <option value="Ward 22 (Kokkarayanpettai)">வார்டு 22 (கொக்கரயன்பேட்டை)</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">{t.form_type}</label>
+                    <select className="form-input" required value={grievanceForm.type} onChange={e => setGrievanceForm({ ...grievanceForm, type: e.target.value })}>
+                      <option value="" disabled>{currentLang === 'en' ? 'Select Issue Type' : 'வகை'}</option>
+                      <option value="Drinking Water">குடிநீர் தட்டுப்பாடு</option>
+                      <option value="Roads & Traffic">சாலை சீரமைப்பு</option>
+                      <option value="Sewage & Drainage">பாதாள சாக்கடை / கழிவுநீர்</option>
+                      <option value="Street Lighting">தெருவிளக்கு பழுது</option>
+                      <option value="Garbage Clearance">குப்பை அகற்றுதல்</option>
+                      <option value="Others">இதர குறைகள்</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">{t.form_desc}</label>
+                  <textarea className="form-input" rows="4" required placeholder="Describe issue..." value={grievanceForm.description} onChange={e => setGrievanceForm({ ...grievanceForm, description: e.target.value })}></textarea>
+                </div>
+                <button type="submit" className="btn-submit" disabled={submittingGrievance}>
+                  <i className="fas fa-paper-plane"></i> <span>{submittingGrievance ? 'Submitting...' : t.form_submit}</span>
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 15B. DYNAMIC CONTACT SECTION */}
+      <section className="contact-section section-padding" id="contact" style={{ backgroundColor: 'var(--bg-card)', borderTop: '1px solid var(--border-color)', padding: '4rem 0' }}>
+        <div className="container" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2.5rem', alignItems: 'start' }}>
+          <div className="contact-info-block">
+            <h2 style={{ fontSize: '2rem', color: 'var(--primary)', fontWeight: 800, marginBottom: '0.5rem' }}>Contact Office</h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', lineHeight: 1.6 }}>Feel free to reach out to us at our constituency office or via any of our online channels.</p>
+            <div className="contact-details-grid" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ backgroundColor: 'rgba(122, 12, 26, 0.1)', color: 'var(--primary)', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <i className="fas fa-user-tie"></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Editor / Representative</div>
+                  <div style={{ fontWeight: 700, color: 'var(--text-color)' }}>Dr. K. G. Arunraj</div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ backgroundColor: 'rgba(122, 12, 26, 0.1)', color: 'var(--primary)', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <i className="fas fa-map-marker-alt"></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Address</div>
+                  <div style={{ fontWeight: 700, color: 'var(--text-color)' }}>No. 46, South Car Street, Tiruchengodu, Namakkal - 637211</div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ backgroundColor: 'rgba(122, 12, 26, 0.1)', color: 'var(--primary)', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <i className="fas fa-phone-alt"></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Phone Numbers</div>
+                  <div style={{ fontWeight: 700, color: 'var(--text-color)' }}>
+                    <a href="tel:+914288252444">+91 4288 252 444</a>
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ backgroundColor: 'rgba(122, 12, 26, 0.1)', color: 'var(--primary)', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <i className="fas fa-envelope"></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Email Address</div>
+                  <div style={{ fontWeight: 700, color: 'var(--text-color)' }}><a href="mailto:tiruchengodu.mla@tvk.org.in">tiruchengodu.mla@tvk.org.in</a></div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ backgroundColor: 'rgba(122, 12, 26, 0.1)', color: 'var(--primary)', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <i className="fas fa-globe"></i>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Website</div>
+                  <div style={{ fontWeight: 700, color: 'var(--text-color)' }}><a href="https://www.tvk-tiruchengodu.org.in" target="_blank" rel="noreferrer" style={{ color: 'var(--primary)' }}>www.tvk-tiruchengodu.org.in</a></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="contact-map-block" style={{ height: 400, backgroundColor: '#f1f5f9', borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3908.4!2d77.8967!3d11.3791!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTHCsDIyJzQ0LjgiTiA3N8KwNTMnNDguMSJF!5e0!3m2!1sen!2sin!4v1234567890" style={{ border: 0, width: '100%', height: '100%', minHeight: 400 }} allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Office Location"></iframe>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

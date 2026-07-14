@@ -1,46 +1,29 @@
 const db = require('../config/db');
 
-// ================== NEWS CONTROLLER ==================
+// --- News API ---
 exports.getNews = async (req, res) => {
   try {
-    const [rows] = await db.query('SELECT * FROM news ORDER BY date DESC, created_at DESC');
-    // Convert SQL boolean numeric values 0/1 back to JavaScript booleans
-    const formatted = rows.map(r => ({
-      ...r,
-      is_featured: !!r.is_featured,
-      is_breaking: !!r.is_breaking,
-      is_latest: !!r.is_latest,
-      is_recommanded: !!r.is_recommanded,
-      status_active: !!r.status_active
-    }));
-    res.json(formatted);
+    const [rows] = await db.query('SELECT * FROM news ORDER BY date DESC, id DESC');
+    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
 
 exports.saveNews = async (req, res) => {
-  const article = req.body;
-  if (!article.id) {
-    article.id = `news_${Date.now()}`;
-  }
-  
+  const { id, title_en, title_ta, content_en, content_ta, image_url, category, date, is_featured, is_breaking, is_latest, is_recommanded } = req.body;
+  const targetId = id || `news_${Date.now()}`;
   try {
-    await db.query(
-      `INSERT INTO news (id, category, date, image_url, original_link, is_featured, is_breaking, is_latest, is_recommanded, status_active, title_en, title_ta, content_en, content_ta) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE category=?, date=?, image_url=?, original_link=?, is_featured=?, is_breaking=?, is_latest=?, is_recommanded=?, status_active=?, title_en=?, title_ta=?, content_en=?, content_ta=?`,
-      [
-        article.id, article.category, article.date, article.image_url || null, article.original_link || null,
-        !!article.is_featured, !!article.is_breaking, !!article.is_latest, !!article.is_recommanded, article.status_active !== false,
-        article.title_en || null, article.title_ta || null, article.content_en || null, article.content_ta || null,
-        // Updates
-        article.category, article.date, article.image_url || null, article.original_link || null,
-        !!article.is_featured, !!article.is_breaking, !!article.is_latest, !!article.is_recommanded, article.status_active !== false,
-        article.title_en || null, article.title_ta || null, article.content_en || null, article.content_ta || null
-      ]
-    );
-    res.json({ success: true, id: article.id });
+    const queryStr = `
+      INSERT INTO news (id, category, date, image_url, is_featured, is_breaking, is_latest, is_recommanded, title_en, title_ta, content_en, content_ta)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE category=?, date=?, image_url=?, is_featured=?, is_breaking=?, is_latest=?, is_recommanded=?, title_en=?, title_ta=?, content_en=?, content_ta=?
+    `;
+    await db.query(queryStr, [
+      targetId, category, date, image_url || null, !!is_featured, !!is_breaking, !!is_latest, !!is_recommanded, title_en || null, title_ta || null, content_en || null, content_ta || null,
+      category, date, image_url || null, !!is_featured, !!is_breaking, !!is_latest, !!is_recommanded, title_en || null, title_ta || null, content_en || null, content_ta || null
+    ]);
+    res.json({ success: true, message: 'News saved successfully', id: targetId });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -48,17 +31,17 @@ exports.saveNews = async (req, res) => {
 
 exports.deleteNews = async (req, res) => {
   try {
-    await db.query('DELETE FROM news WHERE id = ?', [req.params.id]);
+    await db.query('DELETE FROM news WHERE id=?', [req.params.id]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
 
-// ================== PROJECTS CONTROLLER ==================
+// --- Projects API ---
 exports.getProjects = async (req, res) => {
   try {
-    const [rows] = await db.query('SELECT * FROM projects ORDER BY date DESC, created_at DESC');
+    const [rows] = await db.query('SELECT * FROM projects ORDER BY date DESC, id DESC');
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -66,27 +49,19 @@ exports.getProjects = async (req, res) => {
 };
 
 exports.saveProject = async (req, res) => {
-  const project = req.body;
-  if (!project.id) {
-    project.id = `proj_${Date.now()}`;
-  }
-
+  const { id, title_en, title_ta, description_en, description_ta, status, location_en, location_ta, impact_en, impact_ta, date } = req.body;
+  const targetId = id || `proj_${Date.now()}`;
   try {
-    await db.query(
-      `INSERT INTO projects (id, title_en, title_ta, description_en, description_ta, status, location_en, location_ta, impact_en, impact_ta, date) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE title_en=?, title_ta=?, description_en=?, description_ta=?, status=?, location_en=?, location_ta=?, impact_en=?, impact_ta=?, date=?`,
-      [
-        project.id, project.title_en || null, project.title_ta || null, project.description_en || null, project.description_ta || null,
-        project.status || 'ongoing', project.location_en || null, project.location_ta || null, project.impact_en || null, project.impact_ta || null,
-        project.date || null,
-        // Updates
-        project.title_en || null, project.title_ta || null, project.description_en || null, project.description_ta || null,
-        project.status || 'ongoing', project.location_en || null, project.location_ta || null, project.impact_en || null, project.impact_ta || null,
-        project.date || null
-      ]
-    );
-    res.json({ success: true, id: project.id });
+    const queryStr = `
+      INSERT INTO projects (id, title_en, title_ta, description_en, description_ta, status, location_en, location_ta, impact_en, impact_ta, date)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE title_en=?, title_ta=?, description_en=?, description_ta=?, status=?, location_en=?, location_ta=?, impact_en=?, impact_ta=?, date=?
+    `;
+    await db.query(queryStr, [
+      targetId, title_en || null, title_ta || null, description_en || null, description_ta || null, status || 'ongoing', location_en || null, location_ta || null, impact_en || null, impact_ta || null, date || null,
+      title_en || null, title_ta || null, description_en || null, description_ta || null, status || 'ongoing', location_en || null, location_ta || null, impact_en || null, impact_ta || null, date || null
+    ]);
+    res.json({ success: true, id: targetId });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -94,17 +69,17 @@ exports.saveProject = async (req, res) => {
 
 exports.deleteProject = async (req, res) => {
   try {
-    await db.query('DELETE FROM projects WHERE id = ?', [req.params.id]);
+    await db.query('DELETE FROM projects WHERE id=?', [req.params.id]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
 
-// ================== GALLERY CONTROLLER ==================
+// --- Gallery API ---
 exports.getGallery = async (req, res) => {
   try {
-    const [rows] = await db.query('SELECT * FROM gallery ORDER BY date DESC, created_at DESC');
+    const [rows] = await db.query('SELECT * FROM gallery ORDER BY id DESC');
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -112,23 +87,20 @@ exports.getGallery = async (req, res) => {
 };
 
 exports.saveGallery = async (req, res) => {
-  const item = req.body;
-  if (!item.id) {
-    item.id = `gal_${Date.now()}`;
-  }
-
+  const { id, image_url, caption_en, caption_ta, date } = req.body;
+  const targetId = id || `gal_${Date.now()}`;
+  const targetDate = date || new Date().toISOString().split('T')[0];
   try {
-    await db.query(
-      `INSERT INTO gallery (id, caption_en, caption_ta, image_url, date) 
-       VALUES (?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE caption_en=?, caption_ta=?, image_url=?, date=?`,
-      [
-        item.id, item.caption_en || null, item.caption_ta || null, item.image_url, item.date,
-        // Updates
-        item.caption_en || null, item.caption_ta || null, item.image_url, item.date
-      ]
-    );
-    res.json({ success: true, id: item.id });
+    const queryStr = `
+      INSERT INTO gallery (id, image_url, caption_en, caption_ta, date)
+      VALUES (?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE image_url=?, caption_en=?, caption_ta=?, date=?
+    `;
+    await db.query(queryStr, [
+      targetId, image_url, caption_en || null, caption_ta || null, targetDate,
+      image_url, caption_en || null, caption_ta || null, targetDate
+    ]);
+    res.json({ success: true, id: targetId });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -136,17 +108,17 @@ exports.saveGallery = async (req, res) => {
 
 exports.deleteGallery = async (req, res) => {
   try {
-    await db.query('DELETE FROM gallery WHERE id = ?', [req.params.id]);
+    await db.query('DELETE FROM gallery WHERE id=?', [req.params.id]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
 
-// ================== VIDEOS CONTROLLER ==================
+// --- Videos API ---
 exports.getVideos = async (req, res) => {
   try {
-    const [rows] = await db.query('SELECT * FROM videos ORDER BY date DESC, created_at DESC');
+    const [rows] = await db.query('SELECT * FROM videos ORDER BY id DESC');
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -154,23 +126,20 @@ exports.getVideos = async (req, res) => {
 };
 
 exports.saveVideo = async (req, res) => {
-  const video = req.body;
-  if (!video.id) {
-    video.id = `vid_${Date.now()}`;
-  }
-
+  const { id, title_en, title_ta, video_url, thumbnail_url, date } = req.body;
+  const targetId = id || `vid_${Date.now()}`;
+  const targetDate = date || new Date().toISOString().split('T')[0];
   try {
-    await db.query(
-      `INSERT INTO videos (id, title_en, title_ta, video_url, thumbnail_url, date) 
-       VALUES (?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE title_en=?, title_ta=?, video_url=?, thumbnail_url=?, date=?`,
-      [
-        video.id, video.title_en || null, video.title_ta || null, video.video_url, video.thumbnail_url || null, video.date,
-        // Updates
-        video.title_en || null, video.title_ta || null, video.video_url, video.thumbnail_url || null, video.date
-      ]
-    );
-    res.json({ success: true, id: video.id });
+    const queryStr = `
+      INSERT INTO videos (id, title_en, title_ta, video_url, thumbnail_url, date)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE title_en=?, title_ta=?, video_url=?, thumbnail_url=?, date=?
+    `;
+    await db.query(queryStr, [
+      targetId, title_en || null, title_ta || null, video_url, thumbnail_url || null, targetDate,
+      title_en || null, title_ta || null, video_url, thumbnail_url || null, targetDate
+    ]);
+    res.json({ success: true, id: targetId });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -178,39 +147,39 @@ exports.saveVideo = async (req, res) => {
 
 exports.deleteVideo = async (req, res) => {
   try {
-    await db.query('DELETE FROM videos WHERE id = ?', [req.params.id]);
+    await db.query('DELETE FROM videos WHERE id=?', [req.params.id]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
 
-// ================== GRIEVANCES CONTROLLER ==================
-exports.getGrievances = async (req, res) => {
+// --- Grievance API ---
+exports.submitGrievance = async (req, res) => {
+  const { name, phone, email, ward, type, description } = req.body;
+  
+  if (!name || !phone || !ward || !type || !description) {
+    return res.status(400).json({ error: 'All required fields must be filled' });
+  }
+
+  const trackingId = 'TVK-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 1000);
+  const currentDate = new Date().toISOString().split('T')[0];
+  
   try {
-    const [rows] = await db.query('SELECT * FROM grievances ORDER BY date DESC, created_at DESC');
-    res.json(rows);
+    await db.query(
+      'INSERT INTO grievances (id, name, phone, email, ward, problem_type, details, date, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [trackingId, name, phone, email || '', ward, type, description, currentDate, 'pending']
+    );
+    res.json({ success: true, trackingId, message: 'Grievance submitted successfully' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
 
-exports.submitGrievance = async (req, res) => {
-  const petition = req.body;
-  petition.id = `griev_${Date.now()}`;
-  petition.date = new Date().toISOString().split('T')[0];
-  petition.status = 'pending';
-
+exports.getGrievances = async (req, res) => {
   try {
-    await db.query(
-      `INSERT INTO grievances (id, name, phone, email, ward, problem_type, details, date, status) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        petition.id, petition.name, petition.phone, petition.email || null,
-        petition.ward, petition.problem_type, petition.details, petition.date, petition.status
-      ]
-    );
-    res.json({ success: true, trackingId: petition.id });
+    const [rows] = await db.query('SELECT * FROM grievances ORDER BY created_at DESC');
+    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

@@ -7,23 +7,25 @@ dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST || '127.0.0.1',
-  port: parseInt(process.env.DB_PORT || '3306'),
+  port: process.env.DB_PORT || 3306,
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'tvk_mla_db',
   waitForConnections: true,
   connectionLimit: 10,
-  queueLimit: 0
+  queueLimit: 0,
+  timezone: '+05:30' // IST
 });
 
-// Verify connection
-pool.getConnection()
-  .then(conn => {
-    console.log('Successfully connected to MySQL database pool.');
-    conn.release();
-  })
-  .catch(err => {
-    console.error('MySQL database pool connection failure:', err.message);
-  });
+// Test DB Connection
+(async () => {
+  try {
+    const connection = await pool.getConnection();
+    console.log('MySQL Database Connected successfully');
+    connection.release();
+  } catch (err) {
+    console.error('MySQL Connection Error:', err.message);
+  }
+})();
 
 module.exports = pool;

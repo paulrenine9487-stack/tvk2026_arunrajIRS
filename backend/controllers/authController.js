@@ -1,27 +1,29 @@
-const db = require('../config/db');
-const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const db = require('../config/db');
 
 exports.login = async (req, res) => {
   const { username, password } = req.body;
   if (!username || !password) {
-    return res.status(400).json({ error: 'Please enter username and password.' });
+    return res.status(400).json({ error: 'Username and password required' });
   }
 
   try {
-    const [rows] = await db.query('SELECT * FROM users WHERE username = ?', [username]);
-    if (rows.length === 0) {
-      return res.status(401).json({ error: 'Invalid username or password.' });
+    const [users] = await db.query('SELECT * FROM users WHERE username = ?', [username]);
+    const user = users[0];
+
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const user = rows[0];
+    // Compare using bcrypt (passwords were hashed with bcrypt during migration)
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {
-      return res.status(401).json({ error: 'Invalid username or password.' });
+      return res.status(401).json({ error: 'Invalid credentials' });
     }
 
     const token = jwt.sign(
-      { id: user.id, username: user.username, role: user.role },
+      { id: user.id, username: user.username },
       process.env.JWT_SECRET || 'tvk_secret_key_2026',
       { expiresIn: process.env.JWT_EXPIRATION || '24h' }
     );
