@@ -475,6 +475,11 @@ app.post('/api/db/news/fetch', async (req, res) => {
   }
 });
 
+// Admin Portal Custom Route
+app.get('/webmastertvk', (req, res) => {
+  res.sendFile(path.join(__dirname, 'admin.html'));
+});
+
 // Fallback to index.html for undefined frontend routes
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
