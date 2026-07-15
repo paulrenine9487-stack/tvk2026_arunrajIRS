@@ -48,16 +48,16 @@ export default function Events() {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             {events.map(item => (
-              <div key={item._id} style={{ display: 'flex', gap: '1.5rem', background: 'var(--bg-card)', borderRadius: 8, overflow: 'hidden', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-color)' }}>
+              <div key={item.id} style={{ display: 'flex', gap: '1.5rem', background: 'var(--bg-card)', borderRadius: 8, overflow: 'hidden', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-color)' }}>
                 {item.image_url && (
-                  <img src={item.image_url} alt={item.title} style={{ width: 220, objectFit: 'cover', flexShrink: 0 }} />
+                  <img src={item.image_url} alt={item.title_ta || item.title_en} style={{ width: 220, objectFit: 'cover', flexShrink: 0 }} />
                 )}
                 <div style={{ padding: '1.25rem', flex: 1 }}>
                   <span className="badge badge-primary" style={{ marginBottom: '0.5rem', display: 'inline-block' }}>{item.category}</span>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-color)' }}>{item.title}</h3>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>{item.content?.substring(0, 200)}...</p>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-color)' }}>{item.title_ta || item.title_en}</h3>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>{(item.content_ta || item.content_en)?.substring(0, 200)}...</p>
                   <div style={{ marginTop: '0.75rem', fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <i className="far fa-calendar-alt"></i> {fmt(item.date || item.createdAt)}
+                    <i className="far fa-calendar-alt"></i> {fmt(item.date || item.created_at)}
                   </div>
                 </div>
               </div>

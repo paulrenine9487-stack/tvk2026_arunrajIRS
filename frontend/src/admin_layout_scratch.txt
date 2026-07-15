@@ -1,0 +1,250 @@
+﻿  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-3TTBN9ZV8T');
+  </script>
+</head>
+<body>
+  <script>
+    // Prevent FOUC: check auth state immediately before page layouts render
+    if (sessionStorage.getItem('admin_logged_in') === 'true') {
+      document.body.classList.add('logged-in');
+    } else {
+      document.body.classList.add('not-logged-in');
+    }
+  </script>
+
+  <!-- Dynamic TVK Admin Login Screen -->
+  <div class="login-container" id="admin-login-container">
+    <div class="login-card">
+      <div class="login-logo-area">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <img src="images/tvklogo.png" alt="TVK Logo" class="login-logo">
+          <span class="login-brand-title">TVK <span style="color: var(--secondary);">TIRUCHENGODU</span></span>
+        </div>
+      </div>
+      <div class="login-welcome-text">
+        Welcome back, TVK IT WING @ Dr. K. G. Arunraj
+      </div>
+      
+      <div class="login-error-msg" id="login-error-msg">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="login-error-text">Invalid email or password.</span>
+      </div>
+      
+      <form class="login-form" id="admin-login-form">
+        <div class="login-input-group">
+          <label class="login-label">Email address</label>
+          <input type="email" class="login-input" id="login-email" required placeholder="Enter email address" value="tiruchengodu.mla@tvk.org.in">
+        </div>
+        
+        <div class="login-input-group">
+          <label class="login-label">Password</label>
+          <input type="password" class="login-input" id="login-password" required placeholder="Enter password" value="tvk2026">
+        </div>
+        
+        <a href="#" class="login-forgot-link" id="login-forgot-btn">Forgot password</a>
+        
+        <button type="submit" class="btn-login-submit">
+          Sign in
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Header Bar -->
+  <header class="top-header">
+    <div class="header-brand">
+      <img src="images/tvklogo.png" alt="TVK Logo" style="height:36px; width:36px; object-fit:contain;">
+      <span class="brand-text">TVK <span style="color: var(--secondary);">TIRUCHENGODU</span></span>
+    </div>
+    <div class="header-center">
+      <button class="header-btn" id="header-cache-clear-btn"><i class="fas fa-broom"></i> Cache Clear</button>
+      <a href="index.html" class="header-btn" target="_blank"><i class="fas fa-globe"></i> Website <i class="fas fa-external-link-alt" style="font-size:0.75rem;"></i></a>
+    </div>
+    <div class="header-right">
+      <button class="header-btn" id="fullscreen-btn" style="border:none; background:none; font-size:1.1rem; color:#64748b; cursor:pointer;" title="Toggle Fullscreen"><i class="fas fa-expand"></i></button>
+      <div class="header-profile">
+        <!-- Clickable Profile Trigger Button -->
+        <div class="profile-trigger-btn" id="header-profile-trigger">
+          <img src="images/tvklogo.png" alt="Admin Avatar" id="dashboard-mla-avatar">
+          <div class="profile-info">
+            <span class="profile-name">Admin</span>
+            <span class="profile-role">Admin</span>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size: 0.75rem; color: #64748b; margin-left: 0.25rem;"></i>
+        </div>
+        
+        <!-- Profile Dropdown Menu -->
+        <div class="profile-dropdown-menu" id="profile-dropdown-menu">
+          <a href="index.html" target="_blank"><i class="fas fa-globe"></i> View Website</a>
+          <a href="#" id="dropdown-settings-lnk"><i class="fas fa-cog"></i> Settings</a>
+          <div class="dropdown-divider"></div>
+          <a href="#" id="dropdown-logout-lnk"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- Left Sidebar -->
+    <aside class="left-sidebar">
+      <div class="sidebar-search">
+        <input type="text" id="sidebar-search-input" placeholder="Write Search...">
+      </div>
+      <nav class="sidebar-menu">
+        <!-- Dashboard -->
+        <button class="sidebar-btn active" data-panel="dashboard">
+          <i class="fas fa-chart-line"></i> Dashboard
+        </button>
+
+        <!-- Theme -->
+        <button class="sidebar-btn" data-panel="theme" type="button">
+          <i class="fas fa-paint-roller"></i> Theme
+        </button>
+
+        <!-- Layout Editor -->
+        <button class="sidebar-btn" data-panel="visual-editor" type="button">
+          <i class="fas fa-cubes"></i> Layout Editor
+        </button>
+
+        <!-- Post -->
+        <button class="sidebar-btn sidebar-dropdown-btn" data-submenu="news" type="button">
+          <i class="far fa-newspaper"></i> Post <i class="fas fa-chevron-left submenu-caret"></i>
+        </button>
+        <div class="sidebar-submenu" id="submenu-news">
+          <button class="sidebar-sub-btn" data-panel="add-post" type="button">
+            <i class="fas fa-circle"></i> Add Post
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="all" type="button">
+            <i class="fas fa-circle"></i> Post List
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="breaking" type="button">
+            <i class="fas fa-circle"></i> Breaking Post
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="story" type="button">
+            <i class="fas fa-circle"></i> Story manage
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="comments" type="button">
+            <i class="fas fa-circle"></i> Post Comments
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Events List" type="button">
+            <i class="fas fa-circle"></i> Events List
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Press Releases" type="button">
+            <i class="fas fa-circle"></i> Press Releases
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Welfare Activities" type="button">
+            <i class="fas fa-circle"></i> Welfare Activities
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Official Events" type="button">
+            <i class="fas fa-circle"></i> Official Events
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Greetings & Wishes" type="button">
+            <i class="fas fa-circle"></i> Greetings & Wishes
+          </button>
+          <button class="sidebar-sub-btn" data-panel="news" data-subfilter="Party Activities" type="button">
+            <i class="fas fa-circle"></i> Party Activities
+          </button>
+        </div>
+
+        <!-- Video Post -->
+        <button class="sidebar-btn sidebar-dropdown-btn" data-submenu="video-post" type="button">
+          <i class="fas fa-video"></i> Video Post <i class="fas fa-chevron-left submenu-caret"></i>
+        </button>
+        <div class="sidebar-submenu" id="submenu-video-post">
+          <button class="sidebar-sub-btn" data-panel="video-add" type="button">
+            <i class="fas fa-circle"></i> Add Video Post
+          </button>
+          <button class="sidebar-sub-btn" data-panel="video-list" type="button">
+            <i class="fas fa-circle"></i> Video Post List
+          </button>
+        </div>
+
+        <!-- Page -->
+        <button class="sidebar-btn sidebar-dropdown-btn" data-submenu="page-post" type="button">
+          <i class="fas fa-list"></i> Page <i class="fas fa-chevron-left submenu-caret"></i>
+        </button>
+        <div class="sidebar-submenu" id="submenu-page-post">
+          <button class="sidebar-sub-btn" data-panel="settings" data-subfilter="header-nav" type="button">
+            <i class="fas fa-circle"></i> Header Navigation
+          </button>
+          <button class="sidebar-sub-btn" data-panel="settings" data-subfilter="footer-links" type="button">
+            <i class="fas fa-circle"></i> Footer Links
+          </button>
+        </div>
+
+        <!-- SEO -->
+        <button class="sidebar-btn sidebar-dropdown-btn" data-submenu="seo" type="button">
+          <i class="fas fa-random"></i> SEO <i class="fas fa-chevron-left submenu-caret"></i>
+        </button>
+        <div class="sidebar-submenu" id="submenu-seo">
+          <button class="sidebar-sub-btn" data-panel="seo" data-subfilter="meta" type="button">
+            <i class="fas fa-circle"></i> Meta Tags
+          </button>
+          <button class="sidebar-sub-btn" data-panel="seo" data-subfilter="sitemap" type="button">
+            <i class="fas fa-circle"></i> Sitemap Config
+          </button>
+        </div>
+
+        <!-- Web Setup -->
+        <button class="sidebar-btn sidebar-dropdown-btn" data-submenu="web-setup" type="button">
+          <i class="fas fa-cog"></i> Web Setup <i class="fas fa-chevron-left submenu-caret"></i>
+        </button>
+        <div class="sidebar-submenu" id="submenu-web-setup">
+          <button class="sidebar-sub-btn" data-panel="setup-top-breaking" type="button">
+            <i class="fas fa-circle"></i> Setup Top Breaking Post
+          </button>
+          <button class="sidebar-sub-btn" data-panel="home-page-settings" type="button">
+            <i class="fas fa-circle"></i> Home Page
+          </button>
+          <button class="sidebar-sub-btn" data-panel="contact-page-setup" type="button">
+            <i class="fas fa-circle"></i> Contact Page Setup
+          </button>
+        </div>
+
+        <!-- Settings -->
+        <button class="sidebar-btn" data-panel="settings" type="button">
+          <i class="fas fa-sliders-h"></i> Settings
+        </button>
+
+        <!-- Subscribers -->
+        <button class="sidebar-btn" data-panel="subscribers" type="button">
+          <i class="fas fa-users"></i> Subscribers
+        </button>
+
+        <!-- Media Library -->
+        <button class="sidebar-btn sidebar-dropdown-btn" data-submenu="media" type="button">
+          <i class="fas fa-photo-video"></i> Media Library <i class="fas fa-chevron-left submenu-caret"></i>
+        </button>
+        <div class="sidebar-submenu" id="submenu-media">
+          <button class="sidebar-sub-btn" data-panel="gallery" data-subfilter="upload" type="button">
+            <i class="fas fa-circle"></i> Photo Upload
+          </button>
+          <button class="sidebar-sub-btn" data-panel="gallery" data-subfilter="list" type="button">
+            <i class="fas fa-circle"></i> Photo List
+          </button>
+        </div>
+
+        <!-- Reporter -->
+        <button class="sidebar-btn sidebar-dropdown-btn" data-submenu="reporter-options" type="button">
+          <i class="fas fa-user"></i> Reporter <i class="fas fa-chevron-left submenu-caret"></i>
+          <span class="sidebar-btn-badge" id="stat-count-grievances" style="margin-left:0.5rem;">0</span>
+        </button>
+        <div class="sidebar-submenu" id="submenu-reporter-options">
+          <button class="sidebar-sub-btn" data-panel="grievances" type="button">
+            <i class="fas fa-circle"></i> Petitions Inbox
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="main-content-wrapper">
+      
+      <!-- Alert banner placeholder -->
+      <div id="admin-alert" class="custom-alert" style="display: none;"></div>
+
+      <!-- PANEL 0: DASHBOARD PANEL -->
+      <section class="admin-panel active" id="dashboard-panel">

@@ -55,6 +55,12 @@ if (!fs.existsSync(uploadsDir)) {
 // Serve uploads statically
 app.use('/uploads', express.static(uploadsDir));
 
+// Serve original images directory from project root
+const rootImagesDir = path.join(__dirname, '..', 'images');
+if (fs.existsSync(rootImagesDir)) {
+  app.use('/images', express.static(rootImagesDir));
+}
+
 // ==================== MULTER UPLOAD SETUP ====================
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -68,18 +74,18 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'video/mp4', 'video/webm', 'video/quicktime'];
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Invalid file type. Only JPG, PNG, GIF, and WEBP are allowed.'), false);
+    cb(new Error('Invalid file type. Only JPG, PNG, GIF, WEBP, MP4, WEBM, and MOV are allowed.'), false);
   }
 };
 
 const upload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: parseInt(process.env.MAX_FILE_SIZE || '5242880') } // default 5MB
+  limits: { fileSize: parseInt(process.env.MAX_FILE_SIZE || '52428800') } // default 50MB for video support
 });
 
 // Expose public static path for compiled React build if available in production
@@ -130,9 +136,13 @@ app.delete('/api/videos/:id', authMiddleware, cmsController.deleteVideo);
 app.post('/api/grievances', cmsController.submitGrievance);
 app.post('/api/grievance', cmsController.submitGrievance);
 app.get('/api/grievances', authMiddleware, cmsController.getGrievances);
+app.delete('/api/grievances/:id', authMiddleware, cmsController.deleteGrievance);
+app.put('/api/grievances/:id/status', authMiddleware, cmsController.updateGrievanceStatus);
+
+
 
 // 8. Upload File Route
-app.post('/api/upload', authMiddleware, upload.single('image'), (req, res) => {
+app.post('/api/upload', authMiddleware, upload.single('file'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No file uploaded.' });
   }

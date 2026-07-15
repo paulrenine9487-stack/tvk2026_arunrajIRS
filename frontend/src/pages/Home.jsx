@@ -2,6 +2,20 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../AppContext';
 import api from '../services/api';
+// Backend base URL for resolving uploaded file paths
+const BACKEND_URL = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace('/api', '') : 'http://localhost:8000';
+const resolveUrl = (url) => {
+  if (!url) return '';
+  return url.startsWith('/uploads/') ? BACKEND_URL + url : url;
+};
+const isUploadedFile = (url) => url && (url.startsWith('/uploads/') || url.includes('/uploads/'));
+const getYouTubeId = (url) => {
+  if (!url) return null;
+  const embedMatch = url.match(/youtube\.com\/embed\/([^?&/]+)/);
+  if (embedMatch) return embedMatch[1];
+  const match = url.match(/(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/);
+  return match ? match[1] : null;
+};
 
 // Helper to format date
 const formatDate = (dateStr, lang) => {
@@ -512,7 +526,7 @@ export default function Home() {
               </div>
               <div className="init-row-item">
                 <div className="init-icon-wrap"><i className="fas fa-tint"></i></div>
-                <div className="init-text-wrap">
+                            <div className="init-text-wrap">
                   <h5>நீர்நிலை பாதுகாப்பு & ஏரிகள் தூர்வாரும் பணிகள்</h5>
                   <p>திருச்செங்கோட்டின் முக்கிய நீர்நிலைகளான கைலாசம்பாளையம், எலாச்சிபாளையம் ஓடைகள் தூர்வாரப்பட்டு கரைகள் பலப்படுத்தப்பட்டுள்ளன.</p>
                 </div>
@@ -539,8 +553,25 @@ export default function Home() {
           <div className="video-center-layout">
             <div className="main-video-showcase">
               <div className="iframe-container" id="video-container-wrapper">
-                {activeVideo ? (
-                  <iframe id="video-player-frame" src={`https://www.youtube.com/embed/${getYouTubeId(activeVideo.video_url)}`} allowfullscreen title={activeVideo[`title_${currentLang}`] || activeVideo.title_ta}></iframe>
+                {activeVideo && isUploadedFile(activeVideo.video_url) ? (
+                  <video
+                    key={activeVideo.id}
+                    src={resolveUrl(activeVideo.video_url)}
+                    controls
+                    autoPlay
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#000' }}
+                  >
+                    Your browser does not support the video tag.
+                  </video>
+                ) : activeVideo ? (
+                  <iframe
+                    key={activeVideo.id}
+                    id="video-player-frame"
+                    src={`https://www.youtube.com/embed/${getYouTubeId(activeVideo.video_url)}`}
+                    allowFullScreen
+                    title={activeVideo[`title_${currentLang}`] || activeVideo.title_ta}
+                    style={{ border: 'none', width: '100%', height: '100%' }}
+                  ></iframe>
                 ) : (
                   <iframe id="video-player-frame" src="https://www.youtube.com/embed/s4a47eu-SIE" allowfullscreen title="Fallback player"></iframe>
                 )}
@@ -557,7 +588,7 @@ export default function Home() {
                 {videos.map(item => (
                   <div className={`video-item-row${activeVideo?.id === item.id ? ' active' : ''}`} key={item.id} onClick={() => setActiveVideo(item)} style={{ cursor: 'pointer' }}>
                     <div className="video-item-thumb-wrap">
-                      <img className="video-item-thumb" src={item.thumbnail_url || `https://img.youtube.com/vi/${getYouTubeId(item.video_url)}/0.jpg`} alt="Video Thumbnail" referrerpolicy="no-referrer" />
+                      <img className="video-item-thumb" src={item.thumbnail_url ? (item.thumbnail_url.startsWith('/uploads/') ? 'http://localhost:8000' + item.thumbnail_url : item.thumbnail_url) : (item.video_url?.startsWith('/uploads/') ? '/images/tvklogo.png' : `https://img.youtube.com/vi/${getYouTubeId(item.video_url)}/0.jpg`)} alt="Video Thumbnail" referrerpolicy="no-referrer" />
                     </div>
                     <div className="video-item-info">
                       <h5 className="video-item-title">{item[`title_${currentLang}`]}</h5>
@@ -737,29 +768,29 @@ export default function Home() {
                     <label className="form-label">{t.form_ward}</label>
                     <select className="form-input" required value={grievanceForm.ward} onChange={e => setGrievanceForm({ ...grievanceForm, ward: e.target.value })}>
                       <option value="" disabled>{currentLang === 'en' ? 'Select Ward' : 'வார்டை தேர்வு செய்க'}</option>
-                      <option value="Ward 12 (Tiruchengodu Town)">வார்டு 12 (திருச்செங்கோடு நகரம்)</option>
-                      <option value="Ward 14 (Kailasampalayam)">வார்டு 14 (கைலாசம்பாளையம்)</option>
-                      <option value="Ward 18 (Mallasamudram)">வார்டு 18 (மல்லசமுத்திரம்)</option>
-                      <option value="Ward 20 (Elachipalayam)">வார்டு 20 (எலாச்சிபாளையம்)</option>
-                      <option value="Ward 22 (Kokkarayanpettai)">வார்டு 22 (கொக்கரயன்பேட்டை)</option>
+                      <option value="Ward 12 (Tiruchengodu Town)">{currentLang === 'en' ? 'Ward 12 (Tiruchengodu Town)' : 'வார்டு 12 (திருச்செங்கோடு நகரம்)'}</option>
+                      <option value="Ward 14 (Kailasampalayam)">{currentLang === 'en' ? 'Ward 14 (Kailasampalayam)' : 'வார்டு 14 (கைலாசம்பாளையம்)'}</option>
+                      <option value="Ward 18 (Mallasamudram)">{currentLang === 'en' ? 'Ward 18 (Mallasamudram)' : 'வார்டு 18 (மல்லசமுத்திரம்)'}</option>
+                      <option value="Ward 20 (Elachipalayam)">{currentLang === 'en' ? 'Ward 20 (Elachipalayam)' : 'வார்டு 20 (எலச்சிபாளையம்)'}</option>
+                      <option value="Ward 22 (Kokkarayanpettai)">{currentLang === 'en' ? 'Ward 22 (Kokkarayanpettai)' : 'வார்டு 22 (கொக்கராயன்பேட்டை)'}</option>
                     </select>
                   </div>
                   <div className="form-group">
                     <label className="form-label">{t.form_type}</label>
                     <select className="form-input" required value={grievanceForm.type} onChange={e => setGrievanceForm({ ...grievanceForm, type: e.target.value })}>
                       <option value="" disabled>{currentLang === 'en' ? 'Select Issue Type' : 'வகை'}</option>
-                      <option value="Drinking Water">குடிநீர் தட்டுப்பாடு</option>
-                      <option value="Roads & Traffic">சாலை சீரமைப்பு</option>
-                      <option value="Sewage & Drainage">பாதாள சாக்கடை / கழிவுநீர்</option>
-                      <option value="Street Lighting">தெருவிளக்கு பழுது</option>
-                      <option value="Garbage Clearance">குப்பை அகற்றுதல்</option>
-                      <option value="Others">இதர குறைகள்</option>
+                      <option value="Drinking Water">{currentLang === 'en' ? 'Drinking Water' : 'குடிநீர் தட்டுப்பாடு'}</option>
+                      <option value="Roads & Traffic">{currentLang === 'en' ? 'Roads & Traffic' : 'சாலை சீரமைப்பு'}</option>
+                      <option value="Sewage & Drainage">{currentLang === 'en' ? 'Sewage & Drainage' : 'பாதாள சாக்கடை / கழிவுநீர்'}</option>
+                      <option value="Street Lighting">{currentLang === 'en' ? 'Street Lighting' : 'தெருவிளக்கு பழுது'}</option>
+                      <option value="Garbage Clearance">{currentLang === 'en' ? 'Garbage Clearance' : 'குப்பை அகற்றுதல்'}</option>
+                      <option value="Others">{currentLang === 'en' ? 'Others' : 'இதர குறைகள்'}</option>
                     </select>
                   </div>
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t.form_desc}</label>
-                  <textarea className="form-input" rows="4" required placeholder="Describe issue..." value={grievanceForm.description} onChange={e => setGrievanceForm({ ...grievanceForm, description: e.target.value })}></textarea>
+                  <textarea className="form-input" rows="4" required placeholder={currentLang === 'en' ? "Describe your issue in detail..." : "குறைகளை விரிவாக விவரிக்கவும்..."} value={grievanceForm.description} onChange={e => setGrievanceForm({ ...grievanceForm, description: e.target.value })}></textarea>
                 </div>
                 <button type="submit" className="btn-submit" disabled={submittingGrievance}>
                   <i className="fas fa-paper-plane"></i> <span>{submittingGrievance ? 'Submitting...' : t.form_submit}</span>

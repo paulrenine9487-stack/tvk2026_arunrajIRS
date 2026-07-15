@@ -16,5 +16,27 @@ export default defineConfig({
         changeOrigin: true
       }
     }
+  },
+  build: {
+    // Disable source maps so no one can read original source code in browser DevTools
+    sourcemap: false,
+    // Use oxc minifier (Vite 8 default, faster and built-in)
+    minify: 'oxc',
+    rollupOptions: {
+      output: {
+        // Split vendor code into separate chunks (function form for rolldown compat)
+        manualChunks(id) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+            return 'vendor-react';
+          }
+          if (id.includes('node_modules/react-router-dom') || id.includes('node_modules/react-router')) {
+            return 'vendor-router';
+          }
+          if (id.includes('node_modules/axios')) {
+            return 'vendor-axios';
+          }
+        }
+      }
+    }
   }
 })

@@ -266,6 +266,328 @@ button, input, textarea, select {
   border-bottom: 1px solid var(--border-color);
 }
 
+/* ==================== NEW DARK HEADER (Screenshot Design) ==================== */
+.main-header-dark {
+  background: linear-gradient(135deg, #6B0016 0%, #8B001F 40%, #6B0016 100%) !important;
+  padding: 1rem 0 !important;
+  border-bottom: 3px solid var(--secondary) !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4) !important;
+}
+
+.main-header-dark .brand-area {
+  gap: 1.25rem;
+}
+
+.brand-candidate-photo {
+  height: 80px;
+  width: 80px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--secondary);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.brand-candidate-photo:hover {
+  transform: scale(1.05);
+}
+
+.brand-title-en {
+  font-family: var(--font-title) !important;
+  font-size: 1.75rem !important;
+  font-weight: 800 !important;
+  color: #FFFFFF !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.3px !important;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.brand-subtitle-en {
+  font-size: 0.85rem !important;
+  color: #E8C4C4 !important;
+  font-weight: 500 !important;
+  margin-top: 0.3rem !important;
+  letter-spacing: 0.2px;
+}
+
+/* Header Right Area */
+.header-right-new {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.header-search-area {
+  flex: 0 0 auto;
+}
+
+.search-input-dark {
+  background: #FFFFFF !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-dark) !important;
+  border-radius: 6px;
+  padding: 0.5rem 2.5rem 0.5rem 1rem;
+  font-size: 0.85rem;
+  width: 200px;
+  transition: all 0.3s ease;
+}
+
+.search-input-dark::placeholder {
+  color: var(--text-muted) !important;
+}
+
+.search-input-dark:focus {
+  background: #FFFFFF !important;
+  border-color: var(--secondary) !important;
+  outline: none;
+  width: 240px;
+}
+
+/* Grievance Header Button */
+.grievance-header-btn {
+  background: var(--secondary);
+  color: var(--dark-bg) !important;
+  border: none;
+  border-radius: 6px;
+  padding: 0.55rem 1.1rem;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.4);
+  white-space: nowrap;
+}
+
+.grievance-header-btn:hover {
+  background: #f0c040;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.6);
+}
+
+/* TVK Logo in header */
+.tvk-logo-header-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tvk-logo-header {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  border-radius: 50%;
+  border: 2px solid var(--secondary);
+  background: rgba(255,255,255,0.1);
+  padding: 4px;
+  transition: transform 0.3s ease;
+}
+
+.tvk-logo-header:hover {
+  transform: rotate(5deg) scale(1.05);
+}
+
+/* ==================== NAVBAR - English Style (Screenshot) ==================== */
+.navbar-en-style {
+  background: #111111 !important;
+  border-bottom: 3px solid var(--secondary) !important;
+}
+
+.navbar-en-style .nav-links-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 2.5rem !important;
+}
+
+.nav-link-item {
+  display: block;
+  padding: 0.85rem 0.9rem;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #FFFFFF !important;
+  transition: all 0.2s ease;
+  position: relative;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nav-link-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 3px;
+  background-color: var(--secondary);
+  transition: width 0.2s ease;
+}
+
+.nav-link-item:hover,
+.nav-link-item.active {
+  color: var(--secondary) !important;
+  background-color: rgba(255,255,255,0.06);
+}
+
+.nav-link-item:hover::after,
+.nav-link-item.active::after {
+  width: 100%;
+}
+
+/* Admin Control Button in Nav */
+.admin-control-btn {
+  background: var(--secondary) !important;
+  color: var(--dark-bg) !important;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 0.8rem;
+  border-radius: 5px;
+  padding: 0.55rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  margin-left: auto;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
+  flex-shrink: 0;
+}
+
+.admin-control-btn:hover {
+  background: #fff !important;
+  color: var(--primary) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(255,255,255,0.3);
+}
+
+/* ==================== ANNOUNCEMENTS BAR ==================== */
+.announcements-bar {
+  background-color: #FFFFFF;
+  border-bottom: 2px solid var(--border-color);
+  overflow: hidden;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  position: relative;
+}
+
+body.dark-theme .announcements-bar {
+  background-color: #1C0509;
+  border-bottom-color: #2D0C10;
+}
+
+.announcements-bar-content {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: 0 2.5rem !important;
+  width: 100%;
+  height: 100%;
+}
+
+.announcements-label {
+  background: var(--primary);
+  color: #fff;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.85rem;
+  border-radius: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-right: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 1px 0 6px rgba(0,0,0,0.15);
+}
+
+.announcements-ticker {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+
+.announcements-ticker span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: marquee 40s linear infinite;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+body.dark-theme .announcements-ticker span {
+  color: var(--secondary);
+}
+
+.announcements-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+  margin-left: 0.5rem;
+}
+
+.announcements-close:hover {
+  color: var(--primary);
+}
+
+/* ==================== RESPONSIVE: Updated Header ==================== */
+@media (max-width: 1100px) {
+  .brand-title-en {
+    font-size: 1.3rem !important;
+  }
+  .nav-link-item {
+    padding: 0.85rem 0.6rem;
+    font-size: 0.72rem;
+  }
+  .search-input-dark {
+    width: 160px;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-header-dark .header-content {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .header-right-new {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .brand-title-en {
+    font-size: 1.1rem !important;
+  }
+  .tvk-logo-header-wrap {
+    display: none;
+  }
+  .announcements-bar {
+    height: auto;
+    padding: 0.25rem 0;
+  }
+  .announcements-bar-content {
+    flex-wrap: nowrap;
+  }
+}
+
 .header-content {
   display: flex;
   align-items: center;

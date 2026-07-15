@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
 
 export const AppContext = createContext();
 
@@ -46,7 +46,7 @@ const translations = {
     nav_voices: 'மக்கள் குரல்',
     nav_events: 'நிகழ்வுகள்',
     nav_contact: 'தொடர்புக்கு',
-    nav_grievance: 'Grievance',
+    nav_grievance: 'குறைகேட்பு',
     nav_projects: 'திட்டங்கள்',
     footer_links_title: 'இணைப்புகள்',
     footer_contact_title: 'அலுவலக முகவரி',
@@ -87,11 +87,43 @@ const siteConfig = {
 
 export const AppProvider = ({ children }) => {
   const [currentLang, setCurrentLang] = useState('ta');
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    return localStorage.getItem('tvk_theme') === 'dark';
+  });
   const [user, setUser] = useState(() => {
     const token = localStorage.getItem('tvk_admin_token');
     const username = localStorage.getItem('tvk_admin_user');
     return token ? { token, username } : null;
   });
+
+  // Apply dark-theme class to body and persist
+  useEffect(() => {
+    if (isDarkMode) {
+      document.body.classList.add('dark-theme');
+      localStorage.setItem('tvk_theme', 'dark');
+    } else {
+      document.body.classList.remove('dark-theme');
+      localStorage.setItem('tvk_theme', 'light');
+    }
+  }, [isDarkMode]);
+
+  // Apply custom theme colors if saved
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('tvk_active_theme_config');
+    if (savedTheme) {
+      try {
+        const t = JSON.parse(savedTheme);
+        document.documentElement.style.setProperty('--primary', t.primary);
+        document.documentElement.style.setProperty('--secondary', t.secondary);
+        document.documentElement.style.setProperty('--primary-dark', t.accent);
+        document.documentElement.style.setProperty('--primary-light', t.btn);
+      } catch(e) {
+        console.error("Failed to load theme", e);
+      }
+    }
+  }, []);
+
+  const toggleDarkMode = () => setIsDarkMode(prev => !prev);
 
   const t = translations[currentLang];
 
@@ -110,7 +142,7 @@ export const AppProvider = ({ children }) => {
   };
 
   return (
-    <AppContext.Provider value={{ currentLang, toggleLang, t, siteConfig, user, login, logout }}>
+    <AppContext.Provider value={{ currentLang, toggleLang, t, siteConfig, user, login, logout, isDarkMode, toggleDarkMode }}>
       {children}
     </AppContext.Provider>
   );

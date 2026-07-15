@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../AppContext';
 import api from '../services/api';
 
-const WARDS = [
+const WARDS_EN = [
   'Ward 12 (Tiruchengodu Town)',
   'Ward 14 (Kailasampalayam)',
   'Ward 18 (Mallasamudram)',
@@ -10,7 +10,15 @@ const WARDS = [
   'Ward 22 (Kokkarayanpettai)',
 ];
 
-const PROBLEM_TYPES = [
+const WARDS_TA = [
+  'வார்டு 12 (திருச்செங்கோடு நகரம்)',
+  'வார்டு 14 (கைலாசம்பாளையம்)',
+  'வார்டு 18 (மல்லசமுத்திரம்)',
+  'வார்டு 20 (எலச்சிபாளையம்)',
+  'வார்டு 22 (கொக்கராயன்பேட்டை)',
+];
+
+const PROBLEM_TYPES_EN = [
   'Drinking Water',
   'Roads & Traffic',
   'Sewage & Drainage',
@@ -19,10 +27,22 @@ const PROBLEM_TYPES = [
   'Others',
 ];
 
+const PROBLEM_TYPES_TA = [
+  'குடிநீர் தட்டுப்பாடு',
+  'சாலை & போக்குவரத்து',
+  'கழிவுநீர் & வடிகால்',
+  'தெரு விளக்கு',
+  'குப்பை அகற்றுதல்',
+  'மற்றவை',
+];
+
 const initialState = { name: '', phone: '', email: '', ward: '', type: '', description: '' };
 
 export default function Grievance() {
-  const { t } = useApp();
+  const { t, currentLang } = useApp();
+  
+  const WARDS = currentLang === 'en' ? WARDS_EN : WARDS_TA;
+  const PROBLEM_TYPES = currentLang === 'en' ? PROBLEM_TYPES_EN : PROBLEM_TYPES_TA;
   const [form, setForm] = useState(initialState);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
@@ -83,7 +103,18 @@ export default function Grievance() {
         </div>
 
         {/* Form Card */}
-        <div className="grievance-form-card" style={{ background: '#fff', borderRadius: 8, padding: '2rem', boxShadow: 'var(--shadow-md)' }}>
+        <div className="grievance-form-card" style={{ background: '#fff', borderRadius: 8, padding: '2.5rem', boxShadow: '0 10px 25px rgba(0,0,0,0.05)' }}>
+          {/* TVK Header and Logo */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', marginBottom: '0.5rem' }}>
+            <img src="/images/tvklogo.png" alt="TVK Logo" style={{ width: 45, height: 45, objectFit: 'contain' }} />
+            <h2 style={{ fontFamily: 'var(--font-title)', color: '#6a0dad', fontSize: '1.5rem', margin: 0, fontWeight: 'bold' }}>
+              <span style={{ color: '#000' }}>TVK</span> <span style={{ color: '#8b0000' }}>TIRUCHENGODU</span>
+            </h2>
+          </div>
+          <p style={{ color: '#6b7280', fontSize: '0.9rem', textAlign: 'center', marginBottom: '2rem', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '1px' }}>
+            Official Grievance Registration
+          </p>
+
           {result ? (
             <div style={{ textAlign: 'center', padding: '2rem 0' }}>
               <i className="fas fa-check-circle" style={{ fontSize: '3rem', color: '#27ae60', marginBottom: '1rem', display: 'block' }}></i>
@@ -107,17 +138,17 @@ export default function Grievance() {
 
               <div className="form-group">
                 <label className="form-label">{t.form_name}</label>
-                <input type="text" name="name" className="form-input" required placeholder="பெயரை உள்ளிடவும்" value={form.name} onChange={handleChange} />
+                <input type="text" name="name" className="form-input" required placeholder={currentLang === 'en' ? "Enter Full Name" : "பெயரை உள்ளிடவும்"} value={form.name} onChange={handleChange} />
               </div>
 
               <div className="form-row">
                 <div className="form-group">
                   <label className="form-label">{t.form_phone}</label>
-                  <input type="tel" name="phone" className="form-input" required placeholder="மொபைல் எண்" value={form.phone} onChange={handleChange} />
+                  <input type="tel" name="phone" className="form-input" required placeholder={currentLang === 'en' ? "Mobile Number" : "மொபைல் எண்"} value={form.phone} onChange={handleChange} />
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t.form_email}</label>
-                  <input type="email" name="email" className="form-input" required placeholder="மின்னஞ்சல் முகவரி" value={form.email} onChange={handleChange} />
+                  <input type="email" name="email" className="form-input" required placeholder={currentLang === 'en' ? "Email Address" : "மின்னஞ்சல் முகவரி"} value={form.email} onChange={handleChange} />
                 </div>
               </div>
 
@@ -125,22 +156,30 @@ export default function Grievance() {
                 <div className="form-group">
                   <label className="form-label">{t.form_ward}</label>
                   <select name="ward" className="form-input" required value={form.ward} onChange={handleChange}>
-                    <option value="" disabled>வார்டை தேர்வு செய்க</option>
-                    {WARDS.map(w => <option key={w} value={w}>{w}</option>)}
+                    <option value="" disabled>{currentLang === 'en' ? "Select Ward" : "வார்டை தேர்வு செய்க"}</option>
+                    {WARDS_EN.map((w_en, idx) => (
+                      <option key={w_en} value={w_en}>
+                        {currentLang === 'en' ? w_en : WARDS_TA[idx]}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t.form_type}</label>
                   <select name="type" className="form-input" required value={form.type} onChange={handleChange}>
-                    <option value="" disabled>வகை</option>
-                    {PROBLEM_TYPES.map(p => <option key={p} value={p}>{p}</option>)}
+                    <option value="" disabled>{currentLang === 'en' ? "Select Category" : "வகை"}</option>
+                    {PROBLEM_TYPES_EN.map((p_en, idx) => (
+                      <option key={p_en} value={p_en}>
+                        {currentLang === 'en' ? p_en : PROBLEM_TYPES_TA[idx]}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
               <div className="form-group">
                 <label className="form-label">{t.form_desc}</label>
-                <textarea name="description" className="form-input" rows={4} required placeholder="குறைகளை விரிவாக விவரிக்கவும்..." value={form.description} onChange={handleChange}></textarea>
+                <textarea name="description" className="form-input" rows={4} required placeholder={currentLang === 'en' ? "Describe your issue in detail..." : "குறைகளை விரிவாக விவரிக்கவும்..."} value={form.description} onChange={handleChange}></textarea>
               </div>
 
               <button type="submit" className="btn-submit" id="grievance-submit-btn" disabled={loading}>

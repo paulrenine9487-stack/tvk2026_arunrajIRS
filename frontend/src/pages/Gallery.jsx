@@ -49,18 +49,18 @@ export default function Gallery() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1rem' }}>
             {gallery.map(item => (
               <div
-                key={item._id}
+                key={item.id}
                 onClick={() => setLightbox(item)}
                 style={{ cursor: 'pointer', borderRadius: 8, overflow: 'hidden', boxShadow: 'var(--shadow-sm)', position: 'relative', aspectRatio: '4/3' }}
               >
                 <img
                   src={item.image_url}
-                  alt={item.caption || 'Gallery Image'}
+                  alt={item.caption_ta || item.caption_en || 'Gallery Image'}
                   style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.3s' }}
                 />
-                {item.caption && (
+                {(item.caption_ta || item.caption_en) && (
                   <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(transparent, rgba(0,0,0,0.8))', color: '#fff', padding: '1rem 0.75rem 0.5rem', fontSize: '0.8rem', fontWeight: 600 }}>
-                    {item.caption}
+                    {item.caption_ta || item.caption_en}
                   </div>
                 )}
               </div>
@@ -75,7 +75,7 @@ export default function Gallery() {
           onClick={() => setLightbox(null)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.92)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
         >
-          <img src={lightbox.image_url} alt={lightbox.caption} style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain', borderRadius: 8 }} />
+          <img src={lightbox.image_url} alt={lightbox.caption_ta || lightbox.caption_en || ''} style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain', borderRadius: 8 }} />
           <button onClick={() => setLightbox(null)} style={{ position: 'absolute', top: 20, right: 20, background: 'none', border: 'none', color: '#fff', fontSize: '2rem', cursor: 'pointer' }}>
             &times;
           </button>
