@@ -721,7 +721,7 @@ export default function AdminPanel() {
                                   </div>
                                   <div className="gov-form-group">
                                     <label className="gov-form-label" style={{ textTransform: 'uppercase' }}>MLA Office Title Subtitle (English)</label>
-                                    <input type="text" className="gov-form-input" defaultValue="Minister for Commercial Taxes & Registration & Tiruchengodu MLA" />
+                                    <input type="text" className="gov-form-input" defaultValue="Minister of Health & Tiruchengodu MLA" />
                                   </div>
                                   <div className="gov-form-group">
                                     <label className="gov-form-label" style={{ textTransform: 'uppercase' }}>MLA Father Name (English)</label>
@@ -741,7 +741,7 @@ export default function AdminPanel() {
                                   </div>
                                   <div className="gov-form-group">
                                     <label className="gov-form-label" style={{ textTransform: 'uppercase' }}>MLA Office Title Subtitle (Tamil)</label>
-                                    <input type="text" className="gov-form-input" defaultValue="வணிகவரி மற்றும் பதிவுத் துறை அமைச்சர் & திருச்செங்கோடு சட்டமன்ற உறுப்பினர்" />
+                                    <input type="text" className="gov-form-input" defaultValue="சுகாதாரத்துறை அமைச்சர் & திருச்செங்கோடு சட்டமன்ற உறுப்பினர்" />
                                   </div>
                                   <div className="gov-form-group">
                                     <label className="gov-form-label" style={{ textTransform: 'uppercase' }}>MLA Father Name (Tamil)</label>

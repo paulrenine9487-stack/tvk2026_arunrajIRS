@@ -135,7 +135,7 @@ export default function Navbar() {
                 {currentLang === 'en' ? 'Tamilaga Vettri Kazhagam (TVK) - Tiruchengodu' : 'தமிழக வெற்றி கழகம் (தவெக)'}
               </h1>
               <p id="brand-sub" className="brand-subtitle-en">
-                {currentLang === 'en' ? 'Minister for Commercial Taxes & Registration & Tiruchengodu MLA' : siteConfig.mla_title_ta}
+                {currentLang === 'en' ? 'Minister of Health & Tiruchengodu MLA' : siteConfig.mla_title_ta}
               </p>
             </div>
           </div>

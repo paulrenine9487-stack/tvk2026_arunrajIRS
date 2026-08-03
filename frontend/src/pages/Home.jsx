@@ -199,7 +199,7 @@ export default function Home() {
             {featuredHero && (
               <div className="hero-col-featured" id="featured-story-card" onClick={() => openNewsDetail(featuredHero.id)} style={{ cursor: 'pointer' }}>
                 <div className="featured-img-wrap">
-                  <img className="featured-img" id="featured-img" src={featuredHero.image_url || "images/lake.jpg"} alt="Featured News" referrerpolicy="no-referrer" />
+                  <img className="featured-img" id="featured-img" src={featuredHero.image_url || "images/lake.jpg"} alt="Featured News" referrerPolicy="no-referrer" />
                   <span className="featured-category-badge" id="featured-category">
                     {currentLang === 'en' ? featuredHero.category : getCategoryTamil(featuredHero.category)}
                   </span>
@@ -221,7 +221,7 @@ export default function Home() {
               {stackedHero.map(item => (
                 <div className="stacked-card-mini" key={item.id} onClick={() => openNewsDetail(item.id)} style={{ cursor: 'pointer' }}>
                   <div className="stacked-img-wrap">
-                    <img className="stacked-img" src={item.image_url} alt="Secondary news" referrerpolicy="no-referrer" />
+                    <img className="stacked-img" src={item.image_url} alt="Secondary news" referrerPolicy="no-referrer" />
                   </div>
                   <div className="stacked-overlay-content">
                     <span className="stacked-category">{currentLang === 'en' ? item.category : getCategoryTamil(item.category)}</span>
@@ -302,7 +302,7 @@ export default function Home() {
                     {latestFeatured && (
                       <div className="editorial-featured-card" id="editorial-featured" onClick={() => openNewsDetail(latestFeatured.id)} style={{ cursor: 'pointer' }}>
                         <div className="editorial-featured-img-wrap">
-                          <img className="editorial-featured-img" src={latestFeatured.image_url} alt="Featured" referrerpolicy="no-referrer" />
+                          <img className="editorial-featured-img" src={latestFeatured.image_url} alt="Featured" referrerPolicy="no-referrer" />
                         </div>
                         <div className="editorial-featured-content">
                           <span className="editorial-featured-meta">
@@ -319,7 +319,7 @@ export default function Home() {
                         {latestList.filter((_, i) => i % 2 === 0).map(item => (
                           <div className="editorial-list-item" key={item.id} onClick={() => openNewsDetail(item.id)}>
                             <div className="editorial-thumb-wrap">
-                              <img className="editorial-thumb" src={item.image_url} alt="Thumb" referrerpolicy="no-referrer" />
+                              <img className="editorial-thumb" src={item.image_url} alt="Thumb" referrerPolicy="no-referrer" />
                             </div>
                             <div className="editorial-list-content">
                               <h4 className="editorial-list-title">{item[`title_${currentLang}`]}</h4>
@@ -332,7 +332,7 @@ export default function Home() {
                         {latestList.filter((_, i) => i % 2 !== 0).map(item => (
                           <div className="editorial-list-item" key={item.id} onClick={() => openNewsDetail(item.id)}>
                             <div className="editorial-thumb-wrap">
-                              <img className="editorial-thumb" src={item.image_url} alt="Thumb" referrerpolicy="no-referrer" />
+                              <img className="editorial-thumb" src={item.image_url} alt="Thumb" referrerPolicy="no-referrer" />
                             </div>
                             <div className="editorial-list-content">
                               <h4 className="editorial-list-title">{item[`title_${currentLang}`]}</h4>
@@ -348,7 +348,7 @@ export default function Home() {
                   <div className="bottom-overlay-row" id="editorial-bottom-row">
                     {latestBottom.map(item => (
                       <div className="overlay-news-card" key={item.id} onClick={() => openNewsDetail(item.id)}>
-                        <img className="overlay-card-img" src={item.image_url} alt="News item" referrerpolicy="no-referrer" />
+                        <img className="overlay-card-img" src={item.image_url} alt="News item" referrerPolicy="no-referrer" />
                         <div className="overlay-card-mask">
                           <span className="overlay-card-category">{currentLang === 'en' ? item.category : getCategoryTamil(item.category)}</span>
                           <h4 className="overlay-card-title">{item[`title_${currentLang}`]}</h4>
@@ -392,7 +392,7 @@ export default function Home() {
                   {news.slice(0, 3).map(item => (
                     <div className="recommended-item" key={item.id} onClick={() => openNewsDetail(item.id)} style={{ cursor: 'pointer' }}>
                       <div className="recommended-thumb-wrap">
-                        <img className="recommended-thumb" src={item.image_url} alt="Thumb" referrerpolicy="no-referrer" />
+                        <img className="recommended-thumb" src={item.image_url} alt="Thumb" referrerPolicy="no-referrer" />
                       </div>
                       <div className="recommended-item-content">
                         <h5 className="recommended-item-title">{item[`title_${currentLang}`]}</h5>
@@ -423,7 +423,7 @@ export default function Home() {
                 {communityGrid.map(item => (
                   <div className="editorial-featured-card" key={item.id} onClick={() => openNewsDetail(item.id)} style={{ boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', cursor: 'pointer' }}>
                     <div className="editorial-featured-img-wrap" style={{ height: 160 }}>
-                      <img className="editorial-featured-img" src={item.image_url} alt="Community" referrerpolicy="no-referrer" />
+                      <img className="editorial-featured-img" src={item.image_url} alt="Community" referrerPolicy="no-referrer" />
                     </div>
                     <div className="editorial-featured-content" style={{ padding: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.4rem', flexGrow: 1 }}>
                       <h4 className="editorial-featured-title" style={{ fontSize: '0.9rem', fontWeight: 700, lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', marginBottom: 'auto' }}>
@@ -467,7 +467,7 @@ export default function Home() {
                 <h4 className="widget-title">TOP WEEK</h4>
                 {communitySidebarHero && (
                   <div className="recommended-hero" onClick={() => openNewsDetail(communitySidebarHero.id)} style={{ cursor: 'pointer' }}>
-                    <img src={communitySidebarHero.image_url} alt="Top Week Hero" referrerpolicy="no-referrer" />
+                    <img src={communitySidebarHero.image_url} alt="Top Week Hero" referrerPolicy="no-referrer" />
                     <div className="recommended-hero-overlay">
                       <span className="overlay-card-category" style={{ marginBottom: '0.35rem', fontSize: '0.6rem' }}>
                         {currentLang === 'en' ? communitySidebarHero.category : getCategoryTamil(communitySidebarHero.category)}
@@ -480,7 +480,7 @@ export default function Home() {
                   {communitySidebarList.map(item => (
                     <div className="recommended-item" key={item.id} onClick={() => openNewsDetail(item.id)} style={{ cursor: 'pointer' }}>
                       <div className="recommended-thumb-wrap">
-                        <img className="recommended-thumb" src={item.image_url} alt="Thumbnail" referrerpolicy="no-referrer" />
+                        <img className="recommended-thumb" src={item.image_url} alt="Thumbnail" referrerPolicy="no-referrer" />
                       </div>
                       <div className="recommended-item-content">
                         <h5 className="recommended-item-title">{item[`title_${currentLang}`]}</h5>
@@ -505,7 +505,7 @@ export default function Home() {
           <div className="initiatives-showcase-split">
             <a href="https://thefederal.com/elections-2026/people-want-change-money-alone-will-not-decide-outcomes-tvk-arunraj-239905" target="_blank" rel="noreferrer" className="initiative-showcase-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block', cursor: 'pointer' }}>
               <div className="init-image-wrap">
-                <img src="images/interview.png" alt="Arunraj TVK Interview" referrerpolicy="no-referrer" />
+                <img src="images/interview.png" alt="Arunraj TVK Interview" referrerPolicy="no-referrer" />
                 <span className="init-status-pill" style={{ backgroundColor: 'var(--primary)' }}>Exclusive Interview</span>
               </div>
               <div className="init-body">
@@ -573,7 +573,7 @@ export default function Home() {
                     style={{ border: 'none', width: '100%', height: '100%' }}
                   ></iframe>
                 ) : (
-                  <iframe id="video-player-frame" src="https://www.youtube.com/embed/s4a47eu-SIE" allowfullscreen title="Fallback player"></iframe>
+                  <iframe id="video-player-frame" src="https://www.youtube.com/embed/s4a47eu-SIE" allowFullScreen title="Fallback player"></iframe>
                 )}
               </div>
               <h4 id="video-playing-title" style={{ marginTop: '1rem', color: '#fff', fontFamily: 'var(--font-title)', fontSize: '1.25rem' }}>
@@ -588,7 +588,7 @@ export default function Home() {
                 {videos.map(item => (
                   <div className={`video-item-row${activeVideo?.id === item.id ? ' active' : ''}`} key={item.id} onClick={() => setActiveVideo(item)} style={{ cursor: 'pointer' }}>
                     <div className="video-item-thumb-wrap">
-                      <img className="video-item-thumb" src={item.thumbnail_url ? (item.thumbnail_url.startsWith('/uploads/') ? 'http://localhost:8000' + item.thumbnail_url : item.thumbnail_url) : (item.video_url?.startsWith('/uploads/') ? '/images/tvklogo.png' : `https://img.youtube.com/vi/${getYouTubeId(item.video_url)}/0.jpg`)} alt="Video Thumbnail" referrerpolicy="no-referrer" />
+                      <img className="video-item-thumb" src={item.thumbnail_url ? (item.thumbnail_url.startsWith('/uploads/') ? 'http://localhost:8000' + item.thumbnail_url : item.thumbnail_url) : (item.video_url?.startsWith('/uploads/') ? '/images/tvklogo.png' : `https://img.youtube.com/vi/${getYouTubeId(item.video_url)}/0.jpg`)} alt="Video Thumbnail" referrerPolicy="no-referrer" />
                     </div>
                     <div className="video-item-info">
                       <h5 className="video-item-title">{item[`title_${currentLang}`]}</h5>
@@ -684,17 +684,17 @@ export default function Home() {
           <div className="profile-media">
             <div className="profile-img-backdrop"></div>
             <div className="profile-img-frame">
-              <img className="profile-image" id="profile-mla-img" src="images/arunraj.png" alt="Dr. K. G. Arunraj Profile" referrerpolicy="no-referrer" />
+              <img className="profile-image" id="profile-mla-img" src="images/arunraj.png" alt="Dr. K. G. Arunraj Profile" referrerPolicy="no-referrer" />
             </div>
           </div>
           <div className="profile-content">
             <h3 data-i18n="about_badge">மாண்புமிகு அமைச்சர் & திருச்செங்கோடு சட்டமன்ற உறுப்பினர்</h3>
             <h2 data-i18n="profile_mla_name">டாக்டர் கே. ஜி. அருண்ராஜ்</h2>
             <div className="profile-subtitle" data-i18n="profile_mla_title">
-              வணிகவரி மற்றும் பதிவுத் துறை அமைச்சர் & திருச்செங்கோடு சட்டமன்ற உறுப்பினர்
+              சுகாதாரத்துறை அமைச்சர் & திருச்செங்கோடு சட்டமன்ற உறுப்பினர்
             </div>
             <div className="profile-bio">
-              <p data-i18n="profile_mla_bio_1">டாக்டர் கே. ஜி. அருண்ராஜ் (Ex-IRS, MBBS) அவர்கள் மாண்புமிகு தமிழக அரசின் வணிகவரி மற்றும் பதிவுத் துறை அமைச்சராகவும், திருச்செங்கோடு சட்டமன்ற தொகுதி உறுப்பினராகவும் (MLA) மக்கள் பணியாற்றி வருகிறார். சிவில் சர்வீசஸ் மற்றும் அரசுத்துறையில் 15 ஆண்டுகள் பணியாற்றிய நிர்வாக அனுபவத்தின் அடிப்படையில், வணிகவரி மற்றும் பத்திரப்பதிவுத்துறையை நவீனப்படுத்தி, தொகுதி வளர்ச்சிப் பணிகளை முன்னெடுத்து வருகிறார்.</p>
+              <p data-i18n="profile_mla_bio_1">டாக்டர் கே. ஜி. அருண்ராஜ் (Ex-IRS, MBBS) அவர்கள் மாண்புமிகு தமிழக அரசின் சுகாதாரத்துறை அமைச்சராகவும், திருச்செங்கோடு சட்டமன்ற தொகுதி உறுப்பினராகவும் (MLA) மக்கள் பணியாற்றி வருகிறார். சிவில் சர்வீசஸ் மற்றும் அரசுத்துறையில் 15 ஆண்டுகள் பணியாற்றிய நிர்வாக அனுபவத்தின் அடிப்படையில், சுகாதாரத் துறையை நவீனப்படுத்தி, தொகுதி வளர்ச்சிப் பணிகளை முன்னெடுத்து வருகிறார்.</p>
               <p data-i18n="profile_mla_bio_2">அரசு மருத்துவமனைகளில் பன்னோக்கு சிறப்பு சிகிச்சை பிரிவுகளை மேம்படுத்தல், கூட்டுறவு கைத்தறி நெசவாளர் குடும்பங்களுக்கு சூரிய சக்தி நவீன கருவிகள் வழங்குதல், நாமக்கல் மாவட்ட இளைஞர்களுக்கான இலவச சிவில் சர்வீசஸ் அகாடமி அமைத்தல் மற்றும் பத்திரப்பதிவை இடைத்தரகர்கள் இன்றி எளிமையாக்குதல் ஆகியவற்றில் தீவிர கவனம் செலுத்தி வருகிறார்.</p>
             </div>
             <div className="key-highlights-grid">
@@ -858,7 +858,7 @@ export default function Home() {
             </div>
           </div>
           <div className="contact-map-block" style={{ height: 400, backgroundColor: '#f1f5f9', borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
-            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3908.4!2d77.8967!3d11.3791!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTHCsDIyJzQ0LjgiTiA3N8KwNTMnNDguMSJF!5e0!3m2!1sen!2sin!4v1234567890" style={{ border: 0, width: '100%', height: '100%', minHeight: 400 }} allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Office Location"></iframe>
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3908.4!2d77.8967!3d11.3791!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTHCsDIyJzQ0LjgiTiA3N8KwNTMnNDguMSJF!5e0!3m2!1sen!2sin!4v1234567890" style={{ border: 0, width: '100%', height: '100%', minHeight: 400 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="Office Location"></iframe>
           </div>
         </div>
       </section>
