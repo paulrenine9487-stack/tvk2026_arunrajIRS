@@ -699,10 +699,10 @@ export default function Home() {
             </div>
             <div className="key-highlights-grid">
               <div className="highlight-card">
-                <div className="highlight-icon"><i className="fas fa-landmark"></i></div>
+                <div className="highlight-icon"><i className="fas fa-heartbeat"></i></div>
                 <div className="highlight-text">
-                  <h5 data-i18n="highlight_1_title">வணிகவரி & பத்திரப்பதிவு</h5>
-                  <p data-i18n="highlight_1_desc">டிஜிட்டல் e-வரி தாக்கல் மற்றும் பத்திரப்பதிவு சீர்திருத்தங்கள்.</p>
+                  <h5 data-i18n="highlight_1_title">சுகாதாரத்துறை</h5>
+                  <p data-i18n="highlight_1_desc">அரசு மருத்துவமனைகள் மேம்பாடு மற்றும் சுகாதார சேவை சீர்திருத்தங்கள்.</p>
                 </div>
               </div>
               <div className="highlight-card">
