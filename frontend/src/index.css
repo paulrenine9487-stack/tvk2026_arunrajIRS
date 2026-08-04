@@ -3219,7 +3219,8 @@ body.dark-theme .announcements-ticker span {
   box-shadow: var(--shadow-lg);
 }
 
-.main-video-showcase iframe {
+.main-video-showcase iframe,
+.main-video-showcase video {
   position: absolute;
   top: 0;
   left: 0;
@@ -4737,7 +4738,8 @@ body.dark-theme .theme-toggle {
     padding-bottom: 56.25% !important; /* Responsive 16:9 ratio */
     position: relative !important;
   }
-  .iframe-container iframe {
+  .iframe-container iframe,
+  .iframe-container video {
     position: absolute !important;
     top: 0 !important;
     left: 0 !important;

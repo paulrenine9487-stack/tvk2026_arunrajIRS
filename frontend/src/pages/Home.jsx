@@ -174,7 +174,7 @@ export default function Home() {
   }
 
   // Hero Grid news assignment
-  const featuredHero = news.find(n => n.is_featured) || news[0];
+  const featuredHero = news[0];
   const stackedHero = news.filter(n => n.id !== (featuredHero?.id)).slice(0, 2);
   const trendingHero = news.filter(n => n.id !== (featuredHero?.id)).slice(2, 6);
 
@@ -559,7 +559,7 @@ export default function Home() {
                     src={resolveUrl(activeVideo.video_url)}
                     controls
                     autoPlay
-                    style={{ width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#000' }}
+                    style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#000' }}
                   >
                     Your browser does not support the video tag.
                   </video>
@@ -588,7 +588,7 @@ export default function Home() {
                 {videos.map(item => (
                   <div className={`video-item-row${activeVideo?.id === item.id ? ' active' : ''}`} key={item.id} onClick={() => setActiveVideo(item)} style={{ cursor: 'pointer' }}>
                     <div className="video-item-thumb-wrap">
-                      <img className="video-item-thumb" src={item.thumbnail_url ? (item.thumbnail_url.startsWith('/uploads/') ? 'http://localhost:8000' + item.thumbnail_url : item.thumbnail_url) : (item.video_url?.startsWith('/uploads/') ? '/images/tvklogo.png' : `https://img.youtube.com/vi/${getYouTubeId(item.video_url)}/0.jpg`)} alt="Video Thumbnail" referrerPolicy="no-referrer" />
+                      <img className="video-item-thumb" src={item.thumbnail_url ? resolveUrl(item.thumbnail_url) : (isUploadedFile(item.video_url) ? '/images/tvklogo.png' : `https://img.youtube.com/vi/${getYouTubeId(item.video_url)}/0.jpg`)} alt="Video Thumbnail" referrerPolicy="no-referrer" />
                     </div>
                     <div className="video-item-info">
                       <h5 className="video-item-title">{item[`title_${currentLang}`]}</h5>

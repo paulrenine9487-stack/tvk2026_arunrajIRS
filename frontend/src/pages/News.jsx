@@ -123,7 +123,7 @@ export default function News() {
               >
                 {item.image_url && (
                   <div style={{ height: 200, overflow: 'hidden' }}>
-                    <img src={item.image_url} alt={item[`title_${currentLang}`]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} referrerpolicy="no-referrer" />
+                    <img src={item.image_url} alt={item[`title_${currentLang}`]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} referrerPolicy="no-referrer" />
                   </div>
                 )}
                 <div style={{ padding: '1rem' }}>

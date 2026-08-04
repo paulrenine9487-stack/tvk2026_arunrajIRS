@@ -122,12 +122,15 @@ export default function NewsDetail() {
           {/* Featured Image */}
           {article.image_url && (
             <div style={{ marginBottom: '2rem' }}>
-              <img id="detail-img" src={article.image_url} alt="Featured" style={{ width: '100%', height: 'auto', borderRadius: '8px', boxShadow: 'var(--shadow-sm)' }} referrerpolicy="no-referrer" />
+              <img id="detail-img" src={article.image_url} alt="Featured" style={{ width: '100%', height: 'auto', borderRadius: '8px', boxShadow: 'var(--shadow-sm)' }} referrerPolicy="no-referrer" />
             </div>
           )}
 
           {/* Content */}
-          <div id="detail-content" style={{ fontSize: '1.1rem', lineHeight: 1.8, color: 'var(--text-color)', marginBottom: '2rem' }} dangerouslySetInnerHTML={{ __html: contentText.replace(/\n/g, '<br/><br/>') }}>
+          <div id="detail-content" style={{ fontSize: '1.1rem', lineHeight: 1.8, color: 'var(--text-color)', marginBottom: '2rem' }}>
+            {contentText.split(/\r?\n/).filter(para => para.trim() !== '').map((para, index) => (
+              <p key={index} style={{ margin: '0 0 4px 0' }} dangerouslySetInnerHTML={{ __html: para }}></p>
+            ))}
           </div>
 
           {/* Tags */}
@@ -147,7 +150,7 @@ export default function NewsDetail() {
             <div id="sidebar-latest-news" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {latestNews.map(item => (
                 <div key={item.id} style={{ display: 'flex', gap: '1rem', cursor: 'pointer', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.8rem' }} onClick={() => navigate(`/news/${item.id}`)}>
-                  <img src={item.image_url} style={{ width: 80, height: 60, objectFit: 'cover', borderRadius: 4 }} referrerpolicy="no-referrer" alt="" />
+                  <img src={item.image_url} style={{ width: 80, height: 60, objectFit: 'cover', borderRadius: 4 }} referrerPolicy="no-referrer" alt="" />
                   <div>
                     <h5 style={{ fontSize: '0.85rem', marginBottom: '0.3rem', lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: 'var(--text-color)' }}>
                       {item[`title_${currentLang}`]}
@@ -170,7 +173,7 @@ export default function NewsDetail() {
         <div id="related-news-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
           {relatedNews.map(item => (
             <div key={item.id} style={{ background: 'var(--bg-card)', borderRadius: 8, overflow: 'hidden', boxShadow: 'var(--shadow-sm)', cursor: 'pointer', border: '1px solid var(--border-color)', transition: 'transform 0.3s ease' }} onClick={() => navigate(`/news/${item.id}`)}>
-              <img src={item.image_url} style={{ width: '100%', height: 160, objectFit: 'cover' }} referrerpolicy="no-referrer" alt="" />
+              <img src={item.image_url} style={{ width: '100%', height: 160, objectFit: 'cover' }} referrerPolicy="no-referrer" alt="" />
               <div style={{ padding: '1rem' }}>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.5rem', display: 'block' }}>{formatDate(item.date, currentLang)}</span>
                 <h4 style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '0.5rem', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: 'var(--text-color)' }}>

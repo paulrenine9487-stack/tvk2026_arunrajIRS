@@ -112,7 +112,7 @@ export default function Videos() {
                     key={active.id}
                     src={resolveUrl(active.video_url)}
                     controls
-                    style={{ width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#000' }}
+                    style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#000' }}
                   >
                     Your browser does not support the video tag.
                   </video>
